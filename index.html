@@ -67,11 +67,47 @@
       padding: 0;
       background: var(--bg);
       color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Arabic", "Geeza Pro", "Segoe UI", Roboto, Tahoma, Helvetica, Arial, sans-serif;
       font-size: 15px;
       line-height: 1.4;
       -webkit-font-smoothing: antialiased;
       min-height: 100vh;
+    }
+
+    html[dir="rtl"] body {
+      line-height: 1.5;
+    }
+
+    html[dir="rtl"] .brand-title,
+    html[dir="rtl"] .section-title,
+    html[dir="rtl"] .stat-value,
+    html[dir="rtl"] .glance-label {
+      letter-spacing: 0;
+    }
+
+    html[dir="rtl"] .log-item,
+    html[dir="rtl"] .med-preset-btn,
+    html[dir="rtl"] .day-table th {
+      text-align: right;
+    }
+
+    html[dir="rtl"] .log-time {
+      width: 66px;
+    }
+
+    html[dir="rtl"] .date-nav-btn {
+      transform: scaleX(-1);
+    }
+
+    .timer-clock {
+      direction: ltr;
+      unicode-bidi: isolate;
+    }
+
+    .lang-btn {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0;
     }
 
     button, input, textarea, select {
@@ -959,7 +995,7 @@
   <div class="app">
     <header class="header">
       <div class="brand">
-        <h1 class="brand-title">Little Day Log</h1>
+        <h1 class="brand-title" id="brandTitle">Little Day Log</h1>
         <span class="brand-sub" id="headerDate"></span>
       </div>
       <div class="header-actions">
@@ -967,6 +1003,7 @@
           <button id="tabToday" class="active" role="tab" aria-selected="true">Today</button>
           <button id="tabSummary" role="tab" aria-selected="false">Summary</button>
         </div>
+        <button class="icon-btn lang-btn" id="langToggle" title="Switch language" aria-label="Switch language">ع</button>
         <button class="icon-btn" id="themeToggle" title="Switch light / dark theme" aria-label="Toggle theme"></button>
       </div>
     </header>
@@ -993,21 +1030,21 @@
     <!-- SUMMARY VIEW -->
     <main id="viewSummary" class="hidden">
       <div class="range-tabs" id="rangeTabs">
-        <button class="range-tab active" data-range="today">Today</button>
-        <button class="range-tab" data-range="7d">Last 7 Days</button>
-        <button class="range-tab" data-range="all">All Time</button>
+        <button class="range-tab active" data-range="today" id="rangeToday">Today</button>
+        <button class="range-tab" data-range="7d" id="range7d">Last 7 Days</button>
+        <button class="range-tab" data-range="all" id="rangeAll">All Time</button>
       </div>
 
       <div class="stats-grid" id="statsGrid"></div>
 
       <div class="card-block">
-        <h2 class="card-block-title">Daily Totals</h2>
+        <h2 class="card-block-title" id="dailyTotalsTitle">Daily Totals</h2>
         <div id="dailyTableWrap"></div>
       </div>
 
       <div class="card-block">
-        <h2 class="card-block-title">Pediatrician CSV Export</h2>
-        <div style="font-size: 12.5px; color: var(--text-muted);">
+        <h2 class="card-block-title" id="csvExportTitle">Pediatrician CSV Export</h2>
+        <div id="csvExportDesc" style="font-size: 12.5px; color: var(--text-muted);">
           Exports date, 12h time, activity, side/type, duration (min), amount (ml), diaper color, meds, mood, and notes.
         </div>
         <div class="export-row">
@@ -1017,7 +1054,7 @@
       </div>
 
       <div class="card-block">
-        <h2 class="card-block-title">Backup &amp; Restore</h2>
+        <h2 class="card-block-title" id="backupTitle">Backup &amp; Restore</h2>
         <div id="backupMeta" style="font-size: 12.5px; color: var(--text-muted);">
           Save a full copy of your logs to keep safe or move to a new phone.
         </div>
@@ -1086,6 +1123,389 @@
 
       const MOODS = ['Calm', 'Happy', 'Sleepy', 'Fussy', 'Crying'];
 
+      const I18N = {
+        en: {
+          appName: 'Little Day Log',
+          tabToday: 'Today',
+          tabSummary: 'Summary',
+          langBtn: 'ع',
+          langToggleTitle: 'التبديل إلى العربية',
+          themeToggleTitle: 'Switch light / dark theme',
+          prevDay: 'Previous day',
+          nextDay: 'Next day',
+          pastEntry: '+ Past entry',
+          rangeToday: 'Today',
+          range7d: 'Last 7 Days',
+          rangeAll: 'All Time',
+          dailyTotals: 'Daily Totals',
+          csvExportTitle: 'Pediatrician CSV Export',
+          csvExportDesc: 'Exports date, 12h time, activity, side/type, duration (min), amount (ml), diaper color, meds, mood, and notes.',
+          downloadCsv: 'Download CSV',
+          copyCsv: 'Copy CSV',
+          backupTitle: 'Backup & Restore',
+          backupDefaultDesc: 'Save a full copy of your logs to keep safe or move to a new phone.',
+          saveBackup: 'Save Backup',
+          restoreBackup: 'Restore Backup',
+          loadSample: 'Load sample day',
+          clearAll: 'Clear all data',
+          close: 'Close',
+          undo: 'Undo',
+          today: 'Today',
+          yesterday: 'Yesterday',
+          justNow: 'Just now',
+          ml: 'ml',
+          activities: {
+            feed: 'Feed',
+            pump: 'Pump',
+            diaper: 'Diaper',
+            sleep: 'Sleep',
+            meds: 'Meds',
+            saline: 'Saline',
+            bath: 'Bath',
+            clothes: 'Clothes',
+            mood: 'Mood'
+          },
+          entryTitles: {
+            feed: 'Breastfeed',
+            pump: 'Pump',
+            diaper: 'Diaper',
+            sleep: 'Sleep',
+            meds: 'Meds',
+            saline: 'Nasal cleansing',
+            salineDetail: 'Saline',
+            bath: 'Bath / Shower',
+            clothes: 'Clothes change',
+            mood: 'Mood'
+          },
+          sides: { Left: 'Left', Right: 'Right', Both: 'Both' },
+          sidesShort: { Left: 'L', Right: 'R', Both: 'B' },
+          diaperKinds: { Urine: 'Urine', Stool: 'Stool', Both: 'Both', Wet: 'Urine', Dirty: 'Stool' },
+          diaperColors: {
+            yellow: 'Yellow',
+            mustard: 'Mustard',
+            green: 'Green',
+            brown: 'Brown',
+            dark: 'Dark',
+            pale: 'Pale/Red'
+          },
+          moods: {
+            Calm: 'Calm',
+            Happy: 'Happy',
+            Sleepy: 'Sleepy',
+            Fussy: 'Fussy',
+            Crying: 'Crying'
+          },
+          presetMeds: {
+            'Vitamin D': { name: 'Vitamin D', dose: '2 drops', schedule: 'Daily', defaultNote: '' },
+            'Dentinox': { name: 'Dentinox', dose: '2.5 cm', schedule: 'In formula', defaultNote: 'In formula' },
+            'Maalox': { name: 'Maalox', dose: '1 cm', schedule: 'After breastfeeding · 3×/day', defaultNote: 'After breastfeeding' },
+            'Avamys': { name: 'Avamys', dose: '1 spray each nostril', schedule: '2×/day', defaultNote: '' }
+          },
+          glanceLastFeed: 'Last feed',
+          glanceLastDiaper: 'Last diaper',
+          glanceSleep: 'Sleep',
+          glanceAwake: 'Awake',
+          feedingNow: 'Feeding',
+          sleepingNow: 'Sleeping',
+          active: 'active',
+          nextPrefix: 'Next',
+          logged: 'Logged',
+          noEntries: 'No entries',
+          noSleepLogged: 'No sleep logged',
+          awakeSinceNap: 'Awake since nap',
+          timerBreastfeed: 'Breastfeed',
+          timerPumping: 'Pumping',
+          timerSleepingSince: 'Sleeping · since',
+          stop: 'Stop',
+          cancel: 'Cancel',
+          wake: 'Wake',
+          tileTodaySuffix: 'today',
+          tileRunning: 'Running',
+          tileUrineStool: 'Urine/Stool',
+          tileAsleep: 'Asleep',
+          tileTimer: 'Timer',
+          tilePresets: '4 presets',
+          tileOneTap: '1-tap',
+          emptyDayPrefix: 'Nothing logged for',
+          emptyDaySuffix: 'yet.',
+          emptySampleBtn: 'Load sample day to preview',
+          statBreastfeeds: 'Breastfeeds',
+          statTotalSuffix: 'total',
+          statPumped: 'Pumped',
+          statDiapers: 'Diapers',
+          statUrine: 'urine',
+          statStool: 'stool',
+          statSleep: 'Sleep',
+          noEntriesRange: 'No logged entries in this range.',
+          thDay: 'Day',
+          thFeeds: 'Feeds',
+          thPump: 'Pump',
+          thDiaper: 'Diaper (U/S)',
+          thSleep: 'Sleep',
+          csvHeaders: ['Date', 'Time (12h)', 'Activity', 'Side / Type', 'Duration (min)', 'Amount (ml)', 'Diaper Color', 'Med / Mood', 'Notes'],
+          toastLogged: 'Logged',
+          toastUpdated: 'Entry updated',
+          toastDeleted: 'Entry deleted',
+          toastSleepStarted: 'Sleep timer started',
+          toastFeedStarted: 'Feed timer started',
+          toastPumpStarted: 'Pump timer started',
+          toastCsvDownloaded: 'CSV downloaded',
+          toastCsvCopied: 'CSV copied to clipboard',
+          toastCsvBlocked: 'Copy blocked — use Download CSV',
+          toastBackupSaved: 'Backup file saved',
+          toastInvalidBackup: 'Not a valid Little Day Log backup',
+          toastBackupReadErr: 'Could not read backup file',
+          toastBackupRestored: 'Backup restored',
+          toastBackupMerged: 'Backup merged',
+          toastSampleLoaded: 'Sample day loaded',
+          toastNothingClear: 'Nothing to clear',
+          toastAllCleared: 'All data cleared',
+          unknownDate: 'Unknown date',
+          restoreSheetTitle: 'Restore Backup',
+          restoreExplain: '<strong>Merge</strong> keeps current logs and adds missing entries from the backup. <strong>Replace</strong> swaps everything with this backup.',
+          replaceAll: 'Replace All',
+          merge: 'Merge',
+          sheetBreastfeed: 'Breastfeed',
+          sideSuggested: 'Side (suggested:',
+          startLiveTimer: 'Start Live Timer',
+          orLogFinishedFeed: 'or log finished feed',
+          durationMin: 'Duration (min)',
+          time: 'Time',
+          optionalNote: 'Optional note',
+          saveManualEntry: 'Save Manual Entry',
+          finishPumpSession: 'Finish Pump Session',
+          side: 'Side',
+          startPumpTimer: 'Start Pump Timer',
+          orLogAmountNow: 'or log amount now',
+          amountMl: 'Amount (ml)',
+          amountPlaceholder: 'e.g. 80',
+          savePump: 'Save Pump',
+          diaperChange: 'Diaper Change',
+          type: 'Type',
+          stoolColorOpt: 'Stool color (optional)',
+          stoolColor: 'Stool Color',
+          none: 'None',
+          saveDiaper: 'Save Diaper',
+          currentMedsLabel: 'Current medications (1-tap to log)',
+          asNeeded: 'As needed',
+          otherRecent: 'Other recent',
+          orLogAnotherMed: 'or log another medication',
+          name: 'Name',
+          medNamePlaceholder: 'Medication name',
+          medNameExample: 'e.g. Vitamin D',
+          dose: 'Dose',
+          dosePlaceholder: 'e.g. 2 drops / 1 cm',
+          doseExample: 'e.g. 2 drops',
+          saveMed: 'Save Med',
+          defaultMedName: 'Medication',
+          tapToLog: 'Tap to log',
+          moodNotePlaceholder: 'Optional note (fill before tapping)',
+          logPastEntry: 'Log Past Entry',
+          activity: 'Activity',
+          dateTime: 'Date & Time',
+          note: 'Note',
+          saveEntry: 'Save Entry',
+          editPrefix: 'Edit',
+          delete: 'Delete',
+          save: 'Save',
+          sampleNotes: {
+            night: 'Night stretch',
+            bath: 'Warm sponge bath',
+            clothes: 'Fresh sleeper'
+          }
+        },
+        ar: {
+          appName: 'سجل اليوم الصغير',
+          tabToday: 'اليوم',
+          tabSummary: 'الملخص',
+          langBtn: 'EN',
+          langToggleTitle: 'Switch to English',
+          themeToggleTitle: 'تبديل المظهر الداكن / الفاتح',
+          prevDay: 'اليوم السابق',
+          nextDay: 'اليوم التالي',
+          pastEntry: '+ تسجيل سابق',
+          rangeToday: 'اليوم',
+          range7d: 'آخر 7 أيام',
+          rangeAll: 'كل السجل',
+          dailyTotals: 'الإجماليات اليومية',
+          csvExportTitle: 'تصدير CSV لطبيب الأطفال',
+          csvExportDesc: 'يصدّر التاريخ، الوقت بنظام 12 ساعة، النشاط، الجانب/النوع، المدة (دقيقة)، الكمية (مل)، لون البراز، الدواء، المزاج، والملاحظات.',
+          downloadCsv: 'تنزيل CSV',
+          copyCsv: 'نسخ CSV',
+          backupTitle: 'النسخ الاحتياطي والاستعادة',
+          backupDefaultDesc: 'احفظ نسخة كاملة من سجلاتك للاحتفاظ بها بأمان أو نقلها إلى هاتف جديد.',
+          saveBackup: 'حفظ نسخة',
+          restoreBackup: 'استعادة نسخة',
+          loadSample: 'تحميل يوم تجريبي',
+          clearAll: 'مسح جميع البيانات',
+          close: 'إغلاق',
+          undo: 'تراجع',
+          today: 'اليوم',
+          yesterday: 'أمس',
+          justNow: 'الآن',
+          ml: 'مل',
+          activities: {
+            feed: 'رضاعة',
+            pump: 'شفط',
+            diaper: 'حفاض',
+            sleep: 'نوم',
+            meds: 'أدوية',
+            saline: 'محلول ملحي',
+            bath: 'استحمام',
+            clothes: 'ملابس',
+            mood: 'المزاج'
+          },
+          entryTitles: {
+            feed: 'رضاعة طبيعية',
+            pump: 'شفط الحليب',
+            diaper: 'حفاض',
+            sleep: 'نوم',
+            meds: 'دواء',
+            saline: 'تنظيف الأنف',
+            salineDetail: 'محلول ملحي',
+            bath: 'استحمام',
+            clothes: 'تغيير الملابس',
+            mood: 'المزاج'
+          },
+          sides: { Left: 'الأيسر', Right: 'الأيمن', Both: 'كلاهما' },
+          sidesShort: { Left: 'أيسر', Right: 'أيمن', Both: 'كلاهما' },
+          diaperKinds: { Urine: 'بول', Stool: 'براز', Both: 'كلاهما', Wet: 'بول', Dirty: 'براز' },
+          diaperColors: {
+            yellow: 'أصفر',
+            mustard: 'خردلي',
+            green: 'أخضر',
+            brown: 'بني',
+            dark: 'داكن',
+            pale: 'شاحب/أحمر'
+          },
+          moods: {
+            Calm: 'هادئ',
+            Happy: 'سعيد',
+            Sleepy: 'نعسان',
+            Fussy: 'منزعج',
+            Crying: 'باكٍ'
+          },
+          presetMeds: {
+            'Vitamin D': { name: 'فيتامين د', dose: 'قطرتان', schedule: 'يوميًا', defaultNote: '' },
+            'Dentinox': { name: 'دينتينوكس', dose: '2.5 سم', schedule: 'في الحليب الصناعي', defaultNote: 'في الحليب الصناعي' },
+            'Maalox': { name: 'مالوكس', dose: '1 سم', schedule: 'بعد الرضاعة الطبيعية · 3 مرات يوميًا', defaultNote: 'بعد الرضاعة الطبيعية' },
+            'Avamys': { name: 'أفاميس', dose: 'بخة في كل فتحة أنف', schedule: 'مرتان يوميًا', defaultNote: '' }
+          },
+          glanceLastFeed: 'آخر رضاعة',
+          glanceLastDiaper: 'آخر حفاض',
+          glanceSleep: 'النوم',
+          glanceAwake: 'اليقظة',
+          feedingNow: 'يرضع الآن',
+          sleepingNow: 'نائم الآن',
+          active: 'نشط',
+          nextPrefix: 'التالي',
+          logged: 'مسجّل',
+          noEntries: 'لا توجد سجلات',
+          noSleepLogged: 'لم يُسجّل نوم',
+          awakeSinceNap: 'مستيقظ منذ آخر نوم',
+          timerBreastfeed: 'رضاعة طبيعية',
+          timerPumping: 'شفط الحليب',
+          timerSleepingSince: 'نائم · منذ',
+          stop: 'إيقاف',
+          cancel: 'إلغاء',
+          wake: 'استيقظ',
+          tileTodaySuffix: 'اليوم',
+          tileRunning: 'قيد التشغيل',
+          tileUrineStool: 'بول/براز',
+          tileAsleep: 'نائم',
+          tileTimer: 'مؤقت',
+          tilePresets: '4 أدوية',
+          tileOneTap: 'نقرة واحدة',
+          emptyDayPrefix: 'لم يُسجّل أي نشاط لـ',
+          emptyDaySuffix: 'بعد.',
+          emptySampleBtn: 'تحميل يوم تجريبي للمعاينة',
+          statBreastfeeds: 'الرضاعات',
+          statTotalSuffix: 'إجمالًا',
+          statPumped: 'الشفط',
+          statDiapers: 'الحفاضات',
+          statUrine: 'بول',
+          statStool: 'براز',
+          statSleep: 'النوم',
+          noEntriesRange: 'لا توجد سجلات في هذه الفترة.',
+          thDay: 'اليوم',
+          thFeeds: 'الرضاعة',
+          thPump: 'الشفط',
+          thDiaper: 'بول / براز',
+          thSleep: 'النوم',
+          csvHeaders: ['التاريخ', 'الوقت (12 ساعة)', 'النشاط', 'الجانب / النوع', 'المدة (دقيقة)', 'الكمية (مل)', 'لون البراز', 'الدواء / المزاج', 'الملاحظات'],
+          toastLogged: 'تم تسجيل',
+          toastUpdated: 'تم تحديث السجل',
+          toastDeleted: 'تم حذف السجل',
+          toastSleepStarted: 'بدأ مؤقت النوم',
+          toastFeedStarted: 'بدأ مؤقت الرضاعة',
+          toastPumpStarted: 'بدأ مؤقت الشفط',
+          toastCsvDownloaded: 'تم تنزيل ملف CSV',
+          toastCsvCopied: 'تم نسخ CSV إلى الحافظة',
+          toastCsvBlocked: 'تعذّر النسخ — استخدم تنزيل CSV',
+          toastBackupSaved: 'تم حفظ النسخة الاحتياطية',
+          toastInvalidBackup: 'ملف النسخة الاحتياطية غير صالح',
+          toastBackupReadErr: 'تعذّرت قراءة ملف النسخة الاحتياطية',
+          toastBackupRestored: 'تمت استعادة النسخة الاحتياطية',
+          toastBackupMerged: 'تم دمج النسخة الاحتياطية',
+          toastSampleLoaded: 'تم تحميل يوم تجريبي',
+          toastNothingClear: 'لا توجد بيانات لمسحها',
+          toastAllCleared: 'تم مسح جميع البيانات',
+          unknownDate: 'تاريخ غير معروف',
+          restoreSheetTitle: 'استعادة النسخة الاحتياطية',
+          restoreExplain: '<strong>الدمج</strong> يُبقي السجلات الحالية ويضيف السجلات الناقصة من النسخة الاحتياطية. <strong>الاستبدال</strong> يحلّ هذه النسخة محل جميع البيانات الحالية.',
+          replaceAll: 'استبدال الكل',
+          merge: 'دمج',
+          sheetBreastfeed: 'رضاعة طبيعية',
+          sideSuggested: 'الجانب (المقترح:',
+          startLiveTimer: 'بدء المؤقت المباشر',
+          orLogFinishedFeed: 'أو تسجيل رضاعة مكتملة',
+          durationMin: 'المدة (دقيقة)',
+          time: 'الوقت',
+          optionalNote: 'ملاحظة اختيارية',
+          saveManualEntry: 'حفظ التسجيل اليدوي',
+          finishPumpSession: 'إنهاء جلسة الشفط',
+          side: 'الجانب',
+          startPumpTimer: 'بدء مؤقت الشفط',
+          orLogAmountNow: 'أو تسجيل الكمية الآن',
+          amountMl: 'الكمية (مل)',
+          amountPlaceholder: 'مثال: 80',
+          savePump: 'حفظ الشفط',
+          diaperChange: 'تغيير الحفاض',
+          type: 'النوع',
+          stoolColorOpt: 'لون البراز (اختياري)',
+          stoolColor: 'لون البراز',
+          none: 'بلا',
+          saveDiaper: 'حفظ الحفاض',
+          currentMedsLabel: 'الأدوية الحالية (نقرة واحدة للتسجيل)',
+          asNeeded: 'عند الحاجة',
+          otherRecent: 'أدوية أخرى حديثة',
+          orLogAnotherMed: 'أو تسجيل دواء آخر',
+          name: 'الاسم',
+          medNamePlaceholder: 'اسم الدواء',
+          medNameExample: 'مثال: فيتامين د',
+          dose: 'الجرعة',
+          dosePlaceholder: 'مثال: قطرتان / 1 سم',
+          doseExample: 'مثال: قطرتان',
+          saveMed: 'حفظ الدواء',
+          defaultMedName: 'دواء',
+          tapToLog: 'انقر للتسجيل',
+          moodNotePlaceholder: 'ملاحظة اختيارية (اكتبها قبل النقر)',
+          logPastEntry: 'تسجيل نشاط سابق',
+          activity: 'النشاط',
+          dateTime: 'التاريخ والوقت',
+          note: 'ملاحظة',
+          saveEntry: 'حفظ السجل',
+          editPrefix: 'تعديل',
+          delete: 'حذف',
+          save: 'حفظ',
+          sampleNotes: {
+            night: 'نومة ليلية',
+            bath: 'حمام دافئ بالإسفنجة',
+            clothes: 'ملابس نوم نظيفة'
+          }
+        }
+      };
+
       const ICONS = {
         feed: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c-2.8 4-6 7-6 11a6 6 0 0 0 12 0c0-4-3.2-7-6-11z"/></svg>',
         pump: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6"/><path d="M10 3v3l-2.5 3.2A3 3 0 0 0 7 11v7a3 3 0 0 0 3 3h4a3 3 0 0 0 3-3v-7a3 3 0 0 0-.5-1.8L14 6V3"/><path d="M7 14h10"/></svg>',
@@ -1102,6 +1522,7 @@
 
       const defaultState = () => ({
         theme: 'dark',
+        lang: 'en',
         entries: [],
         timers: { feed: null, pump: null, sleep: null },
         lastFeedSide: 'Left',
@@ -1116,6 +1537,7 @@
           return {
             ...defaultState(),
             ...parsed,
+            lang: parsed.lang === 'ar' ? 'ar' : 'en',
             timers: { feed: null, pump: null, sleep: null, ...(parsed.timers || {}) }
           };
         } catch {
@@ -1129,6 +1551,82 @@
       let selectedDateKey = toDateKey(new Date());
       let lastUndo = null;
       let toastTimer = null;
+
+      function isAr() {
+        return state.lang === 'ar';
+      }
+
+      function tr() {
+        return I18N[isAr() ? 'ar' : 'en'];
+      }
+
+      function sideLabel(side) {
+        return tr().sides[side] || side || '';
+      }
+
+      function sideShort(side) {
+        return tr().sidesShort[side] || (side ? side[0] : '');
+      }
+
+      function diaperKindLabel(kind) {
+        return tr().diaperKinds[kind] || kind || tr().diaperKinds.Urine;
+      }
+
+      function diaperColorLabel(id) {
+        return tr().diaperColors[id] || '';
+      }
+
+      function moodLabel(mood) {
+        return tr().moods[mood] || mood || '';
+      }
+
+      function medDisplay(medName, dose) {
+        const preset = tr().presetMeds[medName];
+        if (preset) {
+          const matchedPreset = PRESET_MEDS.find(p => p.name === medName);
+          const displayDose = (matchedPreset && dose === matchedPreset.dose) ? preset.dose : (dose || '');
+          return { name: preset.name, dose: displayDose };
+        }
+        return { name: medName || '', dose: dose || '' };
+      }
+
+      function noteDisplay(note) {
+        if (!note || !isAr()) return note || '';
+        const map = {
+          'In formula': 'في الحليب الصناعي',
+          'After breastfeeding': 'بعد الرضاعة الطبيعية',
+          'Night stretch': 'نومة ليلية',
+          'Warm sponge bath': 'حمام دافئ بالإسفنجة',
+          'Fresh sleeper': 'ملابس نوم نظيفة'
+        };
+        return map[note] || note;
+      }
+
+      function formatSessionsCount(n) {
+        if (!isAr()) return `${n} session${n === 1 ? '' : 's'}`;
+        if (n === 0) return 'لا توجد جلسات';
+        if (n === 1) return 'جلسة واحدة';
+        if (n === 2) return 'جلستان';
+        if (n >= 3 && n <= 10) return `${n} جلسات`;
+        return `${n} جلسة`;
+      }
+
+      function formatStretchesCount(n) {
+        if (!isAr()) return `${n} stretch${n === 1 ? '' : 'es'}`;
+        if (n === 0) return 'لا توجد فترات';
+        if (n === 1) return 'فترة واحدة';
+        if (n === 2) return 'فترتان';
+        if (n >= 3 && n <= 10) return `${n} فترات`;
+        return `${n} فترة`;
+      }
+
+      function formatEntriesCount(n) {
+        if (!isAr()) return `${n} entr${n === 1 ? 'y' : 'ies'}`;
+        if (n === 1) return 'سجل واحد';
+        if (n === 2) return 'سجلان';
+        if (n >= 3 && n <= 10) return `${n} سجلات`;
+        return `${n} سجلًا`;
+      }
 
       function saveState() {
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
@@ -1150,7 +1648,7 @@
         const d = new Date(ts);
         let h = d.getHours();
         const m = String(d.getMinutes()).padStart(2, '0');
-        const ap = h >= 12 ? 'PM' : 'AM';
+        const ap = isAr() ? (h >= 12 ? 'م' : 'ص') : (h >= 12 ? 'PM' : 'AM');
         h = h % 12 || 12;
         return `${h}:${m} ${ap}`;
       }
@@ -1159,14 +1657,21 @@
         const todayKey = toDateKey(new Date());
         const yest = new Date();
         yest.setDate(yest.getDate() - 1);
-        if (key === todayKey) return 'Today';
-        if (key === toDateKey(yest)) return 'Yesterday';
+        if (key === todayKey) return tr().today;
+        if (key === toDateKey(yest)) return tr().yesterday;
         const [y, m, d] = key.split('-').map(Number);
-        return new Date(y, m - 1, d).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+        const locale = isAr() ? 'ar-SA-u-nu-latn' : 'en-US';
+        return new Date(y, m - 1, d).toLocaleDateString(locale, { weekday: 'short', month: 'short', day: 'numeric' });
       }
 
       function formatDurationMin(mins) {
         const m = Math.max(0, Math.round(mins || 0));
+        if (isAr()) {
+          if (m < 60) return `${m} د`;
+          const h = Math.floor(m / 60);
+          const rem = m % 60;
+          return rem ? `${h} س ${rem} د` : `${h} س`;
+        }
         if (m < 60) return `${m}m`;
         const h = Math.floor(m / 60);
         const rem = m % 60;
@@ -1186,7 +1691,18 @@
       function formatAgo(ts) {
         if (!ts) return '—';
         const mins = Math.max(0, Math.floor((Date.now() - ts) / 60000));
-        if (mins < 1) return 'Just now';
+        if (mins < 1) return tr().justNow;
+        if (isAr()) {
+          if (mins < 60) return `منذ ${mins} د`;
+          const h = Math.floor(mins / 60);
+          const rem = mins % 60;
+          if (h < 24) return rem ? `منذ ${h} س ${rem} د` : `منذ ${h} س`;
+          const days = Math.floor(h / 24);
+          if (days === 1) return 'منذ يوم';
+          if (days === 2) return 'منذ يومين';
+          if (days <= 10) return `منذ ${days} أيام`;
+          return `منذ ${days} يومًا`;
+        }
         if (mins < 60) return `${mins}m ago`;
         const h = Math.floor(mins / 60);
         const rem = mins % 60;
@@ -1241,7 +1757,7 @@
         saveState();
         render();
         if (!silent) {
-          showToast(`Logged ${activityTitle(item.type)}`, () => {
+          showToast(`${tr().toastLogged} ${activityTitle(item.type)}`, () => {
             state.entries = state.entries.filter(e => e.id !== item.id);
             saveState();
             render();
@@ -1257,7 +1773,7 @@
         state.entries.sort((a, b) => b.time - a.time);
         saveState();
         render();
-        showToast('Entry updated');
+        showToast(tr().toastUpdated);
       }
 
       function deleteEntry(id) {
@@ -1266,7 +1782,7 @@
         state.entries = state.entries.filter(e => e.id !== id);
         saveState();
         render();
-        showToast('Entry deleted', () => {
+        showToast(tr().toastDeleted, () => {
           state.entries.push(removed);
           state.entries.sort((a, b) => b.time - a.time);
           saveState();
@@ -1275,20 +1791,67 @@
       }
 
       function activityTitle(type) {
-        const found = ACTIVITIES.find(a => a.id === type);
-        return found ? found.label : type;
+        return tr().activities[type] || type;
       }
 
       function nextSuggestedSide() {
         return state.lastFeedSide === 'Left' ? 'Right' : 'Left';
       }
 
-      /* Theme */
+      /* Theme & Language */
       function applyTheme() {
         document.documentElement.setAttribute('data-theme', state.theme);
         document.getElementById('themeToggle').innerHTML = state.theme === 'dark' ? ICONS.sun : ICONS.moon;
         const meta = document.getElementById('themeColorMeta');
         if (meta) meta.setAttribute('content', state.theme === 'dark' ? '#0c0d0f' : '#f6f4ef');
+      }
+
+      function applyLanguage() {
+        const t = tr();
+        document.documentElement.lang = isAr() ? 'ar' : 'en';
+        document.documentElement.dir = isAr() ? 'rtl' : 'ltr';
+        document.title = t.appName;
+
+        const setText = (id, val) => {
+          const el = document.getElementById(id);
+          if (el) el.textContent = val;
+        };
+
+        setText('brandTitle', t.appName);
+        setText('tabToday', t.tabToday);
+        setText('tabSummary', t.tabSummary);
+        setText('langToggle', t.langBtn);
+        setText('addManualBtn', t.pastEntry);
+        setText('rangeToday', t.rangeToday);
+        setText('range7d', t.range7d);
+        setText('rangeAll', t.rangeAll);
+        setText('dailyTotalsTitle', t.dailyTotals);
+        setText('csvExportTitle', t.csvExportTitle);
+        setText('csvExportDesc', t.csvExportDesc);
+        setText('downloadCsvBtn', t.downloadCsv);
+        setText('copyCsvBtn', t.copyCsv);
+        setText('backupTitle', t.backupTitle);
+        setText('backupJsonBtn', t.saveBackup);
+        setText('restoreJsonBtn', t.restoreBackup);
+        setText('loadSampleBtn', t.loadSample);
+        setText('clearAllBtn', t.clearAll);
+        setText('sheetClose', t.close);
+        setText('toastAction', t.undo);
+
+        const langBtn = document.getElementById('langToggle');
+        if (langBtn) {
+          langBtn.title = t.langToggleTitle;
+          langBtn.setAttribute('aria-label', t.langToggleTitle);
+        }
+        const themeBtn = document.getElementById('themeToggle');
+        if (themeBtn) {
+          themeBtn.title = t.themeToggleTitle;
+          themeBtn.setAttribute('aria-label', t.themeToggleTitle);
+        }
+        const prevBtn = document.getElementById('prevDayBtn');
+        if (prevBtn) prevBtn.setAttribute('aria-label', t.prevDay);
+        const nextBtn = document.getElementById('nextDayBtn');
+        if (nextBtn) nextBtn.setAttribute('aria-label', t.nextDay);
       }
 
       /* Home-screen App Icon & Manifest (iOS + Android) */
@@ -1352,6 +1915,13 @@
         applyTheme();
       });
 
+      document.getElementById('langToggle').addEventListener('click', () => {
+        state.lang = isAr() ? 'en' : 'ar';
+        saveState();
+        closeSheet();
+        render();
+      });
+
       /* Navigation */
       function switchTab(tab) {
         activeTab = tab;
@@ -1387,51 +1957,53 @@
 
       /* Render Functions */
       function renderHeader() {
-        document.getElementById('headerDate').textContent = new Date().toLocaleDateString('en-US', {
+        const locale = isAr() ? 'ar-SA-u-nu-latn' : 'en-US';
+        document.getElementById('headerDate').textContent = new Date().toLocaleDateString(locale, {
           weekday: 'short', month: 'short', day: 'numeric'
         });
       }
 
       function renderGlance() {
+        const t = tr();
         const lastFeed = state.entries.find(e => e.type === 'feed');
         const lastDiaper = state.entries.find(e => e.type === 'diaper');
         const lastSleep = state.entries.find(e => e.type === 'sleep');
 
-        const feedVal = state.timers.feed ? 'Feeding' : formatAgo(lastFeed?.time);
+        const feedVal = state.timers.feed ? t.feedingNow : formatAgo(lastFeed?.time);
         const feedMeta = state.timers.feed
-          ? `${state.timers.feed.side} · active`
+          ? `${sideLabel(state.timers.feed.side)} · ${t.active}`
           : lastFeed
-            ? `${lastFeed.side || 'Feed'}${lastFeed.durationMin ? ' · ' + formatDurationMin(lastFeed.durationMin) : ''}`
-            : `Next: ${nextSuggestedSide()}`;
+            ? `${lastFeed.side ? sideLabel(lastFeed.side) : t.activities.feed}${lastFeed.durationMin ? ' · ' + formatDurationMin(lastFeed.durationMin) : ''}`
+            : `${t.nextPrefix}: ${sideLabel(nextSuggestedSide())}`;
 
         const diaperVal = formatAgo(lastDiaper?.time);
-        const diaperMeta = lastDiaper ? (lastDiaper.kind || 'Logged') : 'No entries';
+        const diaperMeta = lastDiaper ? (lastDiaper.kind ? diaperKindLabel(lastDiaper.kind) : t.logged) : t.noEntries;
 
-        let sleepVal = 'Awake';
-        let sleepMeta = 'No sleep logged';
+        let sleepVal = t.glanceAwake;
+        let sleepMeta = t.noSleepLogged;
         if (state.timers.sleep) {
-          sleepVal = 'Sleeping';
+          sleepVal = t.sleepingNow;
           sleepMeta = formatDurationMin((Date.now() - state.timers.sleep.start) / 60000);
         } else if (lastSleep) {
           const endTs = lastSleep.time + (lastSleep.durationMin || 0) * 60000;
           const awakeMins = Math.max(0, Math.floor((Date.now() - endTs) / 60000));
-          sleepVal = awakeMins < 60 ? `${awakeMins}m` : formatDurationMin(awakeMins);
-          sleepMeta = 'Awake since nap';
+          sleepVal = formatDurationMin(awakeMins);
+          sleepMeta = t.awakeSinceNap;
         }
 
         document.getElementById('glanceStrip').innerHTML = `
           <div class="glance-card">
-            <span class="glance-label">Last feed</span>
+            <span class="glance-label">${esc(t.glanceLastFeed)}</span>
             <span class="glance-val">${esc(feedVal)}</span>
             <span class="glance-meta">${esc(feedMeta)}</span>
           </div>
           <div class="glance-card">
-            <span class="glance-label">Last diaper</span>
+            <span class="glance-label">${esc(t.glanceLastDiaper)}</span>
             <span class="glance-val">${esc(diaperVal)}</span>
             <span class="glance-meta">${esc(diaperMeta)}</span>
           </div>
           <div class="glance-card">
-            <span class="glance-label">${state.timers.sleep ? 'Sleep' : 'Awake'}</span>
+            <span class="glance-label">${esc(state.timers.sleep ? t.glanceSleep : t.glanceAwake)}</span>
             <span class="glance-val">${esc(sleepVal)}</span>
             <span class="glance-meta">${esc(sleepMeta)}</span>
           </div>
@@ -1439,9 +2011,11 @@
       }
 
       function renderActiveTimers() {
+        const trn = tr();
         const wrap = document.getElementById('activeTimers');
         const banners = [];
         const now = Date.now();
+        const arrow = isAr() ? '←' : '→';
 
         if (state.timers.feed) {
           const t = state.timers.feed;
@@ -1451,13 +2025,13 @@
               <div class="timer-left">
                 <span class="pulse-dot"></span>
                 <div class="timer-info">
-                  <span class="timer-title">Breastfeed · ${esc(t.side)}</span>
+                  <span class="timer-title">${esc(trn.timerBreastfeed)} · ${esc(sideLabel(t.side))}</span>
                   <span class="timer-clock" data-timer="feed">${formatStopwatch(now - t.start)}</span>
                 </div>
               </div>
               <div class="timer-actions">
-                <button class="pill-btn" data-action="switch-feed">→ ${other}</button>
-                <button class="pill-btn primary" data-action="stop-feed">Stop</button>
+                <button class="pill-btn" data-action="switch-feed">${arrow} ${esc(sideLabel(other))}</button>
+                <button class="pill-btn primary" data-action="stop-feed">${esc(trn.stop)}</button>
               </div>
             </div>
           `);
@@ -1470,13 +2044,13 @@
               <div class="timer-left">
                 <span class="pulse-dot"></span>
                 <div class="timer-info">
-                  <span class="timer-title">Pumping · ${esc(t.side || 'Both')}</span>
+                  <span class="timer-title">${esc(trn.timerPumping)} · ${esc(sideLabel(t.side || 'Both'))}</span>
                   <span class="timer-clock" data-timer="pump">${formatStopwatch(now - t.start)}</span>
                 </div>
               </div>
               <div class="timer-actions">
-                <button class="pill-btn" data-action="cancel-pump">Cancel</button>
-                <button class="pill-btn primary" data-action="stop-pump">Stop</button>
+                <button class="pill-btn" data-action="cancel-pump">${esc(trn.cancel)}</button>
+                <button class="pill-btn primary" data-action="stop-pump">${esc(trn.stop)}</button>
               </div>
             </div>
           `);
@@ -1489,13 +2063,13 @@
               <div class="timer-left">
                 <span class="pulse-dot"></span>
                 <div class="timer-info">
-                  <span class="timer-title">Sleeping · since ${formatTime12(t.start)}</span>
+                  <span class="timer-title">${esc(trn.timerSleepingSince)} ${formatTime12(t.start)}</span>
                   <span class="timer-clock" data-timer="sleep">${formatStopwatch(now - t.start)}</span>
                 </div>
               </div>
               <div class="timer-actions">
-                <button class="pill-btn" data-action="cancel-sleep">Cancel</button>
-                <button class="pill-btn primary" data-action="stop-sleep">Wake</button>
+                <button class="pill-btn" data-action="cancel-sleep">${esc(trn.cancel)}</button>
+                <button class="pill-btn primary" data-action="stop-sleep">${esc(trn.wake)}</button>
               </div>
             </div>
           `);
@@ -1543,6 +2117,7 @@
       });
 
       function renderQuickGrid() {
+        const t = tr();
         const todayEntries = state.entries.filter(e => toDateKey(e.time) === toDateKey(new Date()));
         const feedCount = todayEntries.filter(e => e.type === 'feed').length;
         const diaperCount = todayEntries.filter(e => e.type === 'diaper').length;
@@ -1555,40 +2130,42 @@
           if (act.id === 'feed') {
             if (state.timers.feed) {
               activeCls = 'is-active';
-              sub = state.timers.feed.side;
+              sub = sideLabel(state.timers.feed.side);
             } else {
-              sub = feedCount ? `${feedCount} today · ${nextSuggestedSide()[0]}` : `Next: ${nextSuggestedSide()[0]}`;
+              sub = feedCount
+                ? `${feedCount} ${t.tileTodaySuffix} · ${sideShort(nextSuggestedSide())}`
+                : `${t.nextPrefix}: ${sideShort(nextSuggestedSide())}`;
             }
           } else if (act.id === 'pump') {
             if (state.timers.pump) {
               activeCls = 'is-active pump-active';
-              sub = 'Running';
+              sub = t.tileRunning;
             } else {
-              sub = pumpMl ? `${pumpMl} ml` : 'ml';
+              sub = pumpMl ? `${pumpMl} ${t.ml}` : t.ml;
             }
           } else if (act.id === 'diaper') {
-            sub = diaperCount ? `${diaperCount} today` : 'Urine/Stool';
+            sub = diaperCount ? `${diaperCount} ${t.tileTodaySuffix}` : t.tileUrineStool;
           } else if (act.id === 'sleep') {
             if (state.timers.sleep) {
               activeCls = 'is-active sleep-active';
-              sub = 'Asleep';
+              sub = t.tileAsleep;
             } else {
-              sub = 'Timer';
+              sub = t.tileTimer;
             }
           } else if (act.id === 'meds') {
             const medCount = todayEntries.filter(e => e.type === 'meds').length;
-            sub = medCount ? `${medCount} today` : '4 presets';
+            sub = medCount ? `${medCount} ${t.tileTodaySuffix}` : t.tilePresets;
           } else if (act.id === 'saline') {
             const salCount = todayEntries.filter(e => e.type === 'saline').length;
-            sub = salCount ? `${salCount} today` : '1-tap';
+            sub = salCount ? `${salCount} ${t.tileTodaySuffix}` : t.tileOneTap;
           } else if (act.id === 'bath' || act.id === 'clothes') {
-            sub = '1-tap';
+            sub = t.tileOneTap;
           }
 
           return `
             <button class="tile ${activeCls}" data-activity="${act.id}">
               <span class="tile-icon">${ICONS[act.icon]}</span>
-              <span class="tile-name">${act.label}</span>
+              <span class="tile-name">${esc(activityTitle(act.id))}</span>
               ${sub ? `<span class="tile-sub">${esc(sub)}</span>` : ''}
             </button>
           `;
@@ -1633,7 +2210,7 @@
             state.timers.sleep = { start: Date.now() };
             saveState();
             render();
-            showToast('Sleep timer started');
+            showToast(tr().toastSleepStarted);
           }
         } else if (type === 'meds') {
           openMedsSheet();
@@ -1649,44 +2226,52 @@
       });
 
       function describeEntry(e) {
+        const t = tr();
         switch (e.type) {
           case 'feed': {
             const parts = [];
-            if (e.side) parts.push(e.side);
+            if (e.side) parts.push(sideLabel(e.side));
             if (e.durationMin) parts.push(formatDurationMin(e.durationMin));
-            return { main: 'Breastfeed', detail: parts.join(' · ') };
+            return { main: t.entryTitles.feed, detail: parts.join(' · ') };
           }
           case 'pump': {
             const parts = [];
-            if (e.amountMl) parts.push(`${e.amountMl} ml`);
+            if (e.amountMl) parts.push(`${e.amountMl} ${t.ml}`);
             if (e.durationMin) parts.push(formatDurationMin(e.durationMin));
-            if (e.side) parts.push(e.side);
-            return { main: 'Pump', detail: parts.join(' · ') };
+            if (e.side) parts.push(sideLabel(e.side));
+            return { main: t.entryTitles.pump, detail: parts.join(' · ') };
           }
           case 'diaper': {
             const c = DIAPER_COLORS.find(x => x.id === e.color);
-            return { main: 'Diaper', detail: e.kind || 'Urine', colorHex: c ? c.hex : null, colorLabel: c ? c.label : null };
+            return {
+              main: t.entryTitles.diaper,
+              detail: diaperKindLabel(e.kind || 'Urine'),
+              colorHex: c ? c.hex : null,
+              colorLabel: c ? diaperColorLabel(c.id) : null
+            };
           }
           case 'sleep':
-            return { main: 'Sleep', detail: e.durationMin ? formatDurationMin(e.durationMin) : '' };
+            return { main: t.entryTitles.sleep, detail: e.durationMin ? formatDurationMin(e.durationMin) : '' };
           case 'meds': {
-            const d = [e.medName, e.dose].filter(Boolean).join(' · ');
-            return { main: 'Meds', detail: d };
+            const md = medDisplay(e.medName, e.dose);
+            const d = [md.name, md.dose].filter(Boolean).join(' · ');
+            return { main: t.entryTitles.meds, detail: d };
           }
           case 'saline':
-            return { main: 'Nasal cleansing', detail: 'Saline' };
+            return { main: t.entryTitles.saline, detail: t.entryTitles.salineDetail };
           case 'bath':
-            return { main: 'Bath / Shower', detail: '' };
+            return { main: t.entryTitles.bath, detail: '' };
           case 'clothes':
-            return { main: 'Clothes change', detail: '' };
+            return { main: t.entryTitles.clothes, detail: '' };
           case 'mood':
-            return { main: 'Mood', detail: e.mood || '' };
+            return { main: t.entryTitles.mood, detail: e.mood ? moodLabel(e.mood) : '' };
           default:
             return { main: activityTitle(e.type), detail: '' };
         }
       }
 
       function renderTimeline() {
+        const t = tr();
         const todayKey = toDateKey(new Date());
         document.getElementById('selectedDayLabel').textContent = formatDateHeading(selectedDateKey);
         document.getElementById('nextDayBtn').disabled = selectedDateKey >= todayKey;
@@ -1695,10 +2280,16 @@
         const list = document.getElementById('logList');
 
         if (!dayEntries.length) {
+          const dayLabel = isAr()
+            ? formatDateHeading(selectedDateKey)
+            : formatDateHeading(selectedDateKey).toLowerCase();
+          const emptyMsg = isAr()
+            ? `لم يُسجّل أي نشاط في ${esc(dayLabel)} بعد.`
+            : `${esc(t.emptyDayPrefix)} ${esc(dayLabel)} ${esc(t.emptyDaySuffix)}`;
           list.innerHTML = `
             <div class="empty-state">
-              <p>Nothing logged for ${esc(formatDateHeading(selectedDateKey).toLowerCase())} yet.</p>
-              <button class="pill-btn" id="emptySampleBtn">Load sample day to preview</button>
+              <p>${emptyMsg}</p>
+              <button class="pill-btn" id="emptySampleBtn">${esc(t.emptySampleBtn)}</button>
             </div>
           `;
           const btn = document.getElementById('emptySampleBtn');
@@ -1711,6 +2302,7 @@
           const colorBadge = info.colorHex
             ? `<span class="color-dot" style="background:${info.colorHex}" title="${esc(info.colorLabel)}"></span>`
             : '';
+          const shownNote = noteDisplay(e.note);
           return `
             <button class="log-item" data-id="${e.id}">
               <span class="log-time">${formatTime12(e.time)}</span>
@@ -1721,7 +2313,7 @@
                   ${info.detail ? `<span class="log-detail">${esc(info.detail)}</span>` : ''}
                   ${colorBadge}
                 </span>
-                ${e.note ? `<div class="log-note">${esc(e.note)}</div>` : ''}
+                ${shownNote ? `<div class="log-note">${esc(shownNote)}</div>` : ''}
               </span>
             </button>
           `;
@@ -1748,6 +2340,7 @@
       }
 
       function renderSummary() {
+        const t = tr();
         const items = getFilteredEntries(summaryRange);
         const feeds = items.filter(e => e.type === 'feed');
         const feedMin = feeds.reduce((s, e) => s + (Number(e.durationMin) || 0), 0);
@@ -1761,24 +2354,24 @@
 
         document.getElementById('statsGrid').innerHTML = `
           <div class="stat-card">
-            <div class="stat-label">Breastfeeds</div>
+            <div class="stat-label">${esc(t.statBreastfeeds)}</div>
             <div class="stat-value">${feeds.length}</div>
-            <div class="stat-sub">${formatDurationMin(feedMin)} total</div>
+            <div class="stat-sub">${formatDurationMin(feedMin)} ${esc(t.statTotalSuffix)}</div>
           </div>
           <div class="stat-card">
-            <div class="stat-label">Pumped</div>
-            <div class="stat-value">${pumpMl} ml</div>
-            <div class="stat-sub">${pumps.length} session${pumps.length === 1 ? '' : 's'}</div>
+            <div class="stat-label">${esc(t.statPumped)}</div>
+            <div class="stat-value">${pumpMl} ${esc(t.ml)}</div>
+            <div class="stat-sub">${esc(formatSessionsCount(pumps.length))}</div>
           </div>
           <div class="stat-card">
-            <div class="stat-label">Diapers</div>
+            <div class="stat-label">${esc(t.statDiapers)}</div>
             <div class="stat-value">${diapers.length}</div>
-            <div class="stat-sub">${urineCount} urine · ${stoolCount} stool</div>
+            <div class="stat-sub">${urineCount} ${esc(t.statUrine)} · ${stoolCount} ${esc(t.statStool)}</div>
           </div>
           <div class="stat-card">
-            <div class="stat-label">Sleep</div>
+            <div class="stat-label">${esc(t.statSleep)}</div>
             <div class="stat-value">${formatDurationMin(sleepMin)}</div>
-            <div class="stat-sub">${sleeps.length} stretch${sleeps.length === 1 ? '' : 'es'}</div>
+            <div class="stat-sub">${esc(formatStretchesCount(sleeps.length))}</div>
           </div>
         `;
 
@@ -1799,14 +2392,19 @@
         const backupMeta = document.getElementById('backupMeta');
         if (backupMeta) {
           const total = state.entries.length;
-          const last = state.lastBackupAt ? ` · Last backup ${formatAgo(state.lastBackupAt)}` : '';
-          backupMeta.textContent = `${total} total entr${total === 1 ? 'y' : 'ies'} stored on this device${last}.`;
+          if (isAr()) {
+            const last = state.lastBackupAt ? ` · آخر نسخة احتياطية ${formatAgo(state.lastBackupAt)}` : '';
+            backupMeta.textContent = `${total === 0 ? 'لا توجد سجلات محفوظة' : `${formatEntriesCount(total)} محفوظة`} على هذا الجهاز${last}.`;
+          } else {
+            const last = state.lastBackupAt ? ` · Last backup ${formatAgo(state.lastBackupAt)}` : '';
+            backupMeta.textContent = `${total} total entr${total === 1 ? 'y' : 'ies'} stored on this device${last}.`;
+          }
         }
 
         const days = Object.keys(byDay).sort().reverse();
         const wrap = document.getElementById('dailyTableWrap');
         if (!days.length) {
-          wrap.innerHTML = '<div style="font-size:12.5px;color:var(--text-faint);">No logged entries in this range.</div>';
+          wrap.innerHTML = `<div style="font-size:12.5px;color:var(--text-faint);">${esc(t.noEntriesRange)}</div>`;
           return;
         }
 
@@ -1814,11 +2412,11 @@
           <table class="day-table">
             <thead>
               <tr>
-                <th>Day</th>
-                <th>Feeds</th>
-                <th>Pump</th>
-                <th>Diaper (U/S)</th>
-                <th>Sleep</th>
+                <th>${esc(t.thDay)}</th>
+                <th>${esc(t.thFeeds)}</th>
+                <th>${esc(t.thPump)}</th>
+                <th>${esc(t.thDiaper)}</th>
+                <th>${esc(t.thSleep)}</th>
               </tr>
             </thead>
             <tbody>
@@ -1828,7 +2426,7 @@
                   <tr>
                     <td>${esc(formatDateHeading(k))}</td>
                     <td>${d.feeds} (${formatDurationMin(d.feedMin)})</td>
-                    <td>${d.pumpMl} ml</td>
+                    <td>${d.pumpMl} ${esc(t.ml)}</td>
                     <td>${d.urine} / ${d.stool}</td>
                     <td>${formatDurationMin(d.sleepMin)}</td>
                   </tr>
@@ -1848,19 +2446,26 @@
       });
 
       function buildCsv() {
+        const t = tr();
         const rows = getFilteredEntries(summaryRange).slice().sort((a, b) => a.time - b.time);
-        const headers = ['Date', 'Time (12h)', 'Activity', 'Side / Type', 'Duration (min)', 'Amount (ml)', 'Diaper Color', 'Med / Mood', 'Notes'];
+        const headers = t.csvHeaders;
         const csvCell = v => {
           const s = String(v ?? '');
           return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
         };
         const lines = [headers.map(csvCell).join(',')];
         rows.forEach(e => {
-          const sideOrType = e.type === 'diaper' ? (e.kind || '') : (e.side || '');
-          const medOrMood = e.type === 'meds'
-            ? [e.medName, e.dose].filter(Boolean).join(' ')
-            : (e.type === 'mood' ? (e.mood || '') : '');
-          const colorObj = DIAPER_COLORS.find(c => c.id === e.color);
+          const sideOrType = e.type === 'diaper'
+            ? (e.kind ? diaperKindLabel(e.kind) : '')
+            : (e.side ? sideLabel(e.side) : '');
+          let medOrMood = '';
+          if (e.type === 'meds') {
+            const md = medDisplay(e.medName, e.dose);
+            medOrMood = [md.name, md.dose].filter(Boolean).join(' ');
+          } else if (e.type === 'mood') {
+            medOrMood = e.mood ? moodLabel(e.mood) : '';
+          }
+          const colorLabel = e.color ? diaperColorLabel(e.color) : '';
           lines.push([
             toDateKey(e.time),
             formatTime12(e.time),
@@ -1868,12 +2473,12 @@
             sideOrType,
             e.durationMin || '',
             e.amountMl || '',
-            colorObj ? colorObj.label : '',
+            colorLabel,
             medOrMood,
-            e.note || ''
+            noteDisplay(e.note)
           ].map(csvCell).join(','));
         });
-        return lines.join('\n');
+        return (isAr() ? '\uFEFF' : '') + lines.join('\n');
       }
 
       document.getElementById('downloadCsvBtn').addEventListener('click', () => {
@@ -1887,16 +2492,16 @@
         a.click();
         a.remove();
         URL.revokeObjectURL(url);
-        showToast('CSV downloaded');
+        showToast(tr().toastCsvDownloaded);
       });
 
       document.getElementById('copyCsvBtn').addEventListener('click', async () => {
-        const csv = buildCsv();
+        const csv = buildCsv().replace(/^\uFEFF/, '');
         try {
           await navigator.clipboard.writeText(csv);
-          showToast('CSV copied to clipboard');
+          showToast(tr().toastCsvCopied);
         } catch {
-          showToast('Copy blocked — use Download CSV');
+          showToast(tr().toastCsvBlocked);
         }
       });
 
@@ -1908,6 +2513,7 @@
           exportedAt: new Date().toISOString(),
           state: {
             theme: state.theme,
+            lang: state.lang,
             lastFeedSide: state.lastFeedSide,
             recentMeds: state.recentMeds,
             entries: state.entries
@@ -1925,7 +2531,7 @@
         state.lastBackupAt = Date.now();
         saveState();
         renderSummary();
-        showToast('Backup file saved');
+        showToast(tr().toastBackupSaved);
       });
 
       const restoreInput = document.getElementById('restoreFileInput');
@@ -1940,29 +2546,35 @@
         const reader = new FileReader();
         reader.onload = () => {
           try {
+            const t = tr();
             const parsed = JSON.parse(String(reader.result || ''));
             const incoming = Array.isArray(parsed?.state?.entries)
               ? parsed.state
               : (Array.isArray(parsed?.entries) ? parsed : null);
             if (!incoming || !Array.isArray(incoming.entries)) {
-              showToast('Not a valid Little Day Log backup');
+              showToast(t.toastInvalidBackup);
               return;
             }
             const validEntries = incoming.entries.filter(x => x && x.type && typeof x.time === 'number');
+            const locale = isAr() ? 'ar-SA-u-nu-latn' : 'en-US';
             const exportedLabel = parsed.exportedAt
-              ? new Date(parsed.exportedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
-              : 'Unknown date';
+              ? new Date(parsed.exportedAt).toLocaleDateString(locale, { month: 'short', day: 'numeric', year: 'numeric' })
+              : t.unknownDate;
 
-            openSheet('Restore Backup', `
+            const foundText = isAr()
+              ? `تم العثور على <strong style="color:var(--text);">${esc(formatEntriesCount(validEntries.length))}</strong> (حُفظت في ${esc(exportedLabel)}).`
+              : `Found <strong style="color:var(--text);">${validEntries.length}</strong> entr${validEntries.length === 1 ? 'y' : 'ies'} (saved ${esc(exportedLabel)}).`;
+
+            openSheet(t.restoreSheetTitle, `
               <div class="field-group" style="font-size:13.5px; color:var(--text-muted);">
-                Found <strong style="color:var(--text);">${validEntries.length}</strong> entr${validEntries.length === 1 ? 'y' : 'ies'} (saved ${esc(exportedLabel)}).
+                ${foundText}
               </div>
               <div class="field-group" style="font-size:12.5px; color:var(--text-faint);">
-                <strong>Merge</strong> keeps current logs and adds missing entries from the backup. <strong>Replace</strong> swaps everything with this backup.
+                ${t.restoreExplain}
               </div>
               <div class="sheet-actions">
-                <button class="btn-block" id="restoreReplaceBtn">Replace All</button>
-                <button class="btn-block primary" id="restoreMergeBtn">Merge</button>
+                <button class="btn-block" id="restoreReplaceBtn">${esc(t.replaceAll)}</button>
+                <button class="btn-block primary" id="restoreMergeBtn">${esc(t.merge)}</button>
               </div>
             `, (root) => {
               const applyRestore = (mode) => {
@@ -1988,7 +2600,7 @@
                 saveState();
                 closeSheet();
                 render();
-                showToast(`Backup ${mode === 'replace' ? 'restored' : 'merged'}`, () => {
+                showToast(mode === 'replace' ? tr().toastBackupRestored : tr().toastBackupMerged, () => {
                   state = prev;
                   saveState();
                   render();
@@ -1998,7 +2610,7 @@
               root.querySelector('#restoreReplaceBtn').addEventListener('click', () => applyRestore('replace'));
             });
           } catch {
-            showToast('Could not read backup file');
+            showToast(tr().toastBackupReadErr);
           }
         };
         reader.readAsText(file);
@@ -2028,13 +2640,13 @@
         selectedDateKey = toDateKey(new Date());
         saveState();
         render();
-        showToast('Sample day loaded');
+        showToast(tr().toastSampleLoaded);
       }
 
       document.getElementById('loadSampleBtn').addEventListener('click', loadSampleDay);
       document.getElementById('clearAllBtn').addEventListener('click', () => {
         if (!state.entries.length && !state.timers.feed && !state.timers.pump && !state.timers.sleep) {
-          showToast('Nothing to clear');
+          showToast(tr().toastNothingClear);
           return;
         }
         const backup = JSON.parse(JSON.stringify(state));
@@ -2042,7 +2654,7 @@
         state.timers = { feed: null, pump: null, sleep: null };
         saveState();
         render();
-        showToast('All data cleared', () => {
+        showToast(tr().toastAllCleared, () => {
           state = backup;
           saveState();
           render();
@@ -2073,34 +2685,35 @@
 
       /* Activity Sheets */
       function openFeedSheet() {
+        const t = tr();
         const suggested = nextSuggestedSide();
         let side = suggested;
-        openSheet('Breastfeed', `
+        openSheet(t.sheetBreastfeed, `
           <div class="field-group">
-            <span class="field-label">Side (suggested: ${suggested})</span>
+            <span class="field-label">${esc(t.sideSuggested)} ${esc(sideLabel(suggested))})</span>
             <div class="chip-row" id="feedSides">
-              <button class="chip grow ${side === 'Left' ? 'selected' : ''}" data-side="Left">Left</button>
-              <button class="chip grow ${side === 'Right' ? 'selected' : ''}" data-side="Right">Right</button>
-              <button class="chip grow" data-side="Both">Both</button>
+              <button class="chip grow ${side === 'Left' ? 'selected' : ''}" data-side="Left">${esc(sideLabel('Left'))}</button>
+              <button class="chip grow ${side === 'Right' ? 'selected' : ''}" data-side="Right">${esc(sideLabel('Right'))}</button>
+              <button class="chip grow" data-side="Both">${esc(sideLabel('Both'))}</button>
             </div>
           </div>
-          <button class="btn-block primary" id="startFeedTimerBtn" style="width:100%;">Start Live Timer</button>
-          <div class="divider-text">or log finished feed</div>
+          <button class="btn-block primary" id="startFeedTimerBtn" style="width:100%;">${esc(t.startLiveTimer)}</button>
+          <div class="divider-text">${esc(t.orLogFinishedFeed)}</div>
           <div class="input-row field-group">
             <div>
-              <label class="field-label" for="feedMin">Duration (min)</label>
+              <label class="field-label" for="feedMin">${esc(t.durationMin)}</label>
               <input class="input" id="feedMin" type="number" min="1" max="180" value="15" inputmode="numeric" />
             </div>
             <div>
-              <label class="field-label" for="feedTime">Time</label>
+              <label class="field-label" for="feedTime">${esc(t.time)}</label>
               <input class="input" id="feedTime" type="datetime-local" value="${toDatetimeLocal(Date.now())}" />
             </div>
           </div>
           <div class="field-group">
-            <input class="input" id="feedNote" type="text" placeholder="Optional note" />
+            <input class="input" id="feedNote" type="text" placeholder="${esc(t.optionalNote)}" />
           </div>
           <div class="sheet-actions">
-            <button class="btn-block" id="saveFeedManualBtn">Save Manual Entry</button>
+            <button class="btn-block" id="saveFeedManualBtn">${esc(t.saveManualEntry)}</button>
           </div>
         `, (root) => {
           root.querySelector('#feedSides').addEventListener('click', (e) => {
@@ -2114,7 +2727,7 @@
             saveState();
             closeSheet();
             render();
-            showToast(`Feed timer started (${state.timers.feed.side})`);
+            showToast(`${tr().toastFeedStarted} (${sideLabel(state.timers.feed.side)})`);
           });
           root.querySelector('#saveFeedManualBtn').addEventListener('click', () => {
             const mins = Math.max(1, parseInt(root.querySelector('#feedMin').value, 10) || 1);
@@ -2127,36 +2740,37 @@
       }
 
       function openPumpSheet(prefill) {
+        const t = tr();
         let side = prefill?.side || 'Both';
         const fromTimer = Boolean(prefill?.fromTimer);
-        openSheet(fromTimer ? 'Finish Pump Session' : 'Pump', `
+        openSheet(fromTimer ? t.finishPumpSession : t.entryTitles.pump, `
           <div class="field-group">
-            <span class="field-label">Side</span>
+            <span class="field-label">${esc(t.side)}</span>
             <div class="chip-row" id="pumpSides">
-              <button class="chip grow ${side === 'Left' ? 'selected' : ''}" data-side="Left">Left</button>
-              <button class="chip grow ${side === 'Right' ? 'selected' : ''}" data-side="Right">Right</button>
-              <button class="chip grow ${side === 'Both' ? 'selected' : ''}" data-side="Both">Both</button>
+              <button class="chip grow ${side === 'Left' ? 'selected' : ''}" data-side="Left">${esc(sideLabel('Left'))}</button>
+              <button class="chip grow ${side === 'Right' ? 'selected' : ''}" data-side="Right">${esc(sideLabel('Right'))}</button>
+              <button class="chip grow ${side === 'Both' ? 'selected' : ''}" data-side="Both">${esc(sideLabel('Both'))}</button>
             </div>
           </div>
           ${!fromTimer ? `
-            <button class="btn-block" id="startPumpTimerBtn" style="width:100%;margin-bottom:4px;">Start Pump Timer</button>
-            <div class="divider-text">or log amount now</div>
+            <button class="btn-block" id="startPumpTimerBtn" style="width:100%;margin-bottom:4px;">${esc(t.startPumpTimer)}</button>
+            <div class="divider-text">${esc(t.orLogAmountNow)}</div>
           ` : ''}
           <div class="input-row field-group">
             <div>
-              <label class="field-label" for="pumpMl">Amount (ml)</label>
-              <input class="input" id="pumpMl" type="number" min="0" max="500" placeholder="e.g. 80" inputmode="numeric" />
+              <label class="field-label" for="pumpMl">${esc(t.amountMl)}</label>
+              <input class="input" id="pumpMl" type="number" min="0" max="500" placeholder="${esc(t.amountPlaceholder)}" inputmode="numeric" />
             </div>
             <div>
-              <label class="field-label" for="pumpMin">Duration (min)</label>
+              <label class="field-label" for="pumpMin">${esc(t.durationMin)}</label>
               <input class="input" id="pumpMin" type="number" min="0" max="120" value="${prefill?.durationMin || 15}" inputmode="numeric" />
             </div>
           </div>
           <div class="field-group">
-            <input class="input" id="pumpNote" type="text" placeholder="Optional note" />
+            <input class="input" id="pumpNote" type="text" placeholder="${esc(t.optionalNote)}" />
           </div>
           <div class="sheet-actions">
-            <button class="btn-block primary" id="savePumpBtn">Save Pump</button>
+            <button class="btn-block primary" id="savePumpBtn">${esc(t.savePump)}</button>
           </div>
         `, (root) => {
           root.querySelector('#pumpSides').addEventListener('click', (e) => {
@@ -2172,7 +2786,7 @@
               saveState();
               closeSheet();
               render();
-              showToast('Pump timer started');
+              showToast(tr().toastPumpStarted);
             });
           }
           root.querySelector('#savePumpBtn').addEventListener('click', () => {
@@ -2188,33 +2802,34 @@
       }
 
       function openDiaperSheet() {
+        const t = tr();
         let kind = 'Urine';
         let color = '';
-        openSheet('Diaper Change', `
+        openSheet(t.diaperChange, `
           <div class="field-group">
-            <span class="field-label">Type</span>
+            <span class="field-label">${esc(t.type)}</span>
             <div class="chip-row" id="diaperKinds">
-              <button class="chip grow selected" data-kind="Urine">Urine</button>
-              <button class="chip grow" data-kind="Stool">Stool</button>
-              <button class="chip grow" data-kind="Both">Both</button>
+              <button class="chip grow selected" data-kind="Urine">${esc(diaperKindLabel('Urine'))}</button>
+              <button class="chip grow" data-kind="Stool">${esc(diaperKindLabel('Stool'))}</button>
+              <button class="chip grow" data-kind="Both">${esc(diaperKindLabel('Both'))}</button>
             </div>
           </div>
           <div class="field-group hidden" id="colorGroup">
-            <span class="field-label">Stool color (optional)</span>
+            <span class="field-label">${esc(t.stoolColorOpt)}</span>
             <div class="swatch-row" id="diaperSwatches">
               ${DIAPER_COLORS.map(c => `
                 <button class="swatch-btn" data-color="${c.id}">
                   <span class="swatch-circle" style="background:${c.hex}"></span>
-                  <span class="swatch-name">${c.label}</span>
+                  <span class="swatch-name">${esc(diaperColorLabel(c.id))}</span>
                 </button>
               `).join('')}
             </div>
           </div>
           <div class="field-group">
-            <input class="input" id="diaperNote" type="text" placeholder="Optional note" />
+            <input class="input" id="diaperNote" type="text" placeholder="${esc(t.optionalNote)}" />
           </div>
           <div class="sheet-actions">
-            <button class="btn-block primary" id="saveDiaperBtn">Save Diaper</button>
+            <button class="btn-block primary" id="saveDiaperBtn">${esc(t.saveDiaper)}</button>
           </div>
         `, (root) => {
           const colorGroup = root.querySelector('#colorGroup');
@@ -2242,6 +2857,7 @@
       }
 
       function openMedsSheet() {
+        const t = tr();
         const todayKey = toDateKey(new Date());
         const todayMeds = state.entries.filter(e => e.type === 'meds' && toDateKey(e.time) === todayKey);
         const countToday = (name) => todayMeds.filter(e => (e.medName || '').toLowerCase() === name.toLowerCase()).length;
@@ -2252,19 +2868,22 @@
           return !presetNames.has(n);
         });
 
-        openSheet('Meds', `
+        openSheet(t.activities.meds, `
           <div class="field-group">
-            <span class="field-label">Current medications (1-tap to log)</span>
+            <span class="field-label">${esc(t.currentMedsLabel)}</span>
             <div class="med-preset-list" id="presetMedsList">
               ${PRESET_MEDS.map((p, idx) => {
                 const count = countToday(p.name);
-                const badgeText = p.dailyTarget ? `${count}/${p.dailyTarget} today` : (count ? `${count} today` : 'As needed');
+                const loc = t.presetMeds[p.name] || p;
+                const badgeText = p.dailyTarget
+                  ? `${count}/${p.dailyTarget} ${t.tileTodaySuffix}`
+                  : (count ? `${count} ${t.tileTodaySuffix}` : t.asNeeded);
                 const isDone = p.dailyTarget && count >= p.dailyTarget;
                 return `
                   <button class="med-preset-btn" data-preset="${idx}">
                     <span class="med-preset-main">
-                      <span class="med-preset-name">${esc(p.name)} · ${esc(p.dose)}</span>
-                      <span class="med-preset-sub">${esc(p.schedule)}</span>
+                      <span class="med-preset-name">${esc(loc.name)} · ${esc(loc.dose)}</span>
+                      <span class="med-preset-sub">${esc(loc.schedule)}</span>
                     </span>
                     <span class="med-badge ${isDone ? 'done' : ''}">${esc(badgeText)}</span>
                   </button>
@@ -2274,28 +2893,28 @@
           </div>
           ${customRecent.length ? `
             <div class="field-group">
-              <span class="field-label">Other recent</span>
+              <span class="field-label">${esc(t.otherRecent)}</span>
               <div class="chip-row" id="recentMedsRow">
                 ${customRecent.map(m => `<button class="chip" data-med="${esc(m)}">${esc(m)}</button>`).join('')}
               </div>
             </div>
           ` : ''}
-          <div class="divider-text">or log another medication</div>
+          <div class="divider-text">${esc(t.orLogAnotherMed)}</div>
           <div class="input-row field-group">
             <div>
-              <label class="field-label" for="medName">Name</label>
-              <input class="input" id="medName" type="text" placeholder="Medication name" />
+              <label class="field-label" for="medName">${esc(t.name)}</label>
+              <input class="input" id="medName" type="text" placeholder="${esc(t.medNamePlaceholder)}" />
             </div>
             <div>
-              <label class="field-label" for="medDose">Dose</label>
-              <input class="input" id="medDose" type="text" placeholder="e.g. 2 drops / 1 cm" />
+              <label class="field-label" for="medDose">${esc(t.dose)}</label>
+              <input class="input" id="medDose" type="text" placeholder="${esc(t.dosePlaceholder)}" />
             </div>
           </div>
           <div class="field-group">
-            <input class="input" id="medNote" type="text" placeholder="Optional note" />
+            <input class="input" id="medNote" type="text" placeholder="${esc(t.optionalNote)}" />
           </div>
           <div class="sheet-actions">
-            <button class="btn-block primary" id="saveMedBtn">Save Med</button>
+            <button class="btn-block primary" id="saveMedBtn">${esc(t.saveMed)}</button>
           </div>
         `, (root) => {
           root.querySelector('#presetMedsList').addEventListener('click', (e) => {
@@ -2320,7 +2939,7 @@
             });
           }
           root.querySelector('#saveMedBtn').addEventListener('click', () => {
-            const medName = root.querySelector('#medName').value.trim() || 'Medication';
+            const medName = root.querySelector('#medName').value.trim() || tr().defaultMedName;
             const dose = root.querySelector('#medDose').value.trim();
             const note = root.querySelector('#medNote').value.trim();
             closeSheet();
@@ -2330,15 +2949,16 @@
       }
 
       function openMoodSheet() {
-        openSheet('Mood', `
+        const t = tr();
+        openSheet(t.activities.mood, `
           <div class="field-group">
-            <span class="field-label">Tap to log</span>
+            <span class="field-label">${esc(t.tapToLog)}</span>
             <div class="chip-row" id="moodChips">
-              ${MOODS.map(m => `<button class="chip grow" data-mood="${m}">${m}</button>`).join('')}
+              ${MOODS.map(m => `<button class="chip grow" data-mood="${m}">${esc(moodLabel(m))}</button>`).join('')}
             </div>
           </div>
           <div class="field-group">
-            <input class="input" id="moodNote" type="text" placeholder="Optional note (fill before tapping)" />
+            <input class="input" id="moodNote" type="text" placeholder="${esc(t.moodNotePlaceholder)}" />
           </div>
         `, (root) => {
           root.querySelector('#moodChips').addEventListener('click', (e) => {
@@ -2352,59 +2972,60 @@
       }
 
       function openManualPickerSheet() {
-        openSheet('Log Past Entry', `
+        const t = tr();
+        openSheet(t.logPastEntry, `
           <div class="field-group">
-            <label class="field-label" for="mType">Activity</label>
+            <label class="field-label" for="mType">${esc(t.activity)}</label>
             <select class="input" id="mType">
-              ${ACTIVITIES.map(a => `<option value="${a.id}">${a.label}</option>`).join('')}
+              ${ACTIVITIES.map(a => `<option value="${a.id}">${esc(activityTitle(a.id))}</option>`).join('')}
             </select>
           </div>
           <div class="field-group">
-            <label class="field-label" for="mTime">Date & Time</label>
+            <label class="field-label" for="mTime">${esc(t.dateTime)}</label>
             <input class="input" id="mTime" type="datetime-local" value="${toDatetimeLocal(Date.now())}" />
           </div>
           <div id="mDynamic"></div>
           <div class="field-group">
-            <label class="field-label" for="mNote">Note</label>
-            <input class="input" id="mNote" type="text" placeholder="Optional note" />
+            <label class="field-label" for="mNote">${esc(t.note)}</label>
+            <input class="input" id="mNote" type="text" placeholder="${esc(t.optionalNote)}" />
           </div>
           <div class="sheet-actions">
-            <button class="btn-block primary" id="mSaveBtn">Save Entry</button>
+            <button class="btn-block primary" id="mSaveBtn">${esc(t.saveEntry)}</button>
           </div>
         `, (root) => {
           const typeSel = root.querySelector('#mType');
           const dyn = root.querySelector('#mDynamic');
 
           function drawFields() {
-            const t = typeSel.value;
-            if (t === 'feed') {
+            const ty = typeSel.value;
+            if (ty === 'feed') {
               dyn.innerHTML = `
                 <div class="input-row field-group">
-                  <div><label class="field-label">Side</label><select class="input" id="mSide"><option>Left</option><option>Right</option><option>Both</option></select></div>
-                  <div><label class="field-label">Duration (min)</label><input class="input" id="mDur" type="number" value="15" min="1" /></div>
+                  <div><label class="field-label">${esc(t.side)}</label><select class="input" id="mSide"><option value="Left">${esc(sideLabel('Left'))}</option><option value="Right">${esc(sideLabel('Right'))}</option><option value="Both">${esc(sideLabel('Both'))}</option></select></div>
+                  <div><label class="field-label">${esc(t.durationMin)}</label><input class="input" id="mDur" type="number" value="15" min="1" /></div>
                 </div>`;
-            } else if (t === 'pump') {
+            } else if (ty === 'pump') {
               dyn.innerHTML = `
                 <div class="input-row field-group">
-                  <div><label class="field-label">Amount (ml)</label><input class="input" id="mMl" type="number" value="80" min="0" /></div>
-                  <div><label class="field-label">Duration (min)</label><input class="input" id="mDur" type="number" value="15" min="0" /></div>
+                  <div><label class="field-label">${esc(t.amountMl)}</label><input class="input" id="mMl" type="number" value="80" min="0" /></div>
+                  <div><label class="field-label">${esc(t.durationMin)}</label><input class="input" id="mDur" type="number" value="15" min="0" /></div>
                 </div>`;
-            } else if (t === 'diaper') {
+            } else if (ty === 'diaper') {
               dyn.innerHTML = `
                 <div class="input-row field-group">
-                  <div><label class="field-label">Type</label><select class="input" id="mKind"><option>Urine</option><option>Stool</option><option>Both</option></select></div>
-                  <div><label class="field-label">Stool Color</label><select class="input" id="mColor"><option value="">None</option>${DIAPER_COLORS.map(c => `<option value="${c.id}">${c.label}</option>`).join('')}</select></div>
+                  <div><label class="field-label">${esc(t.type)}</label><select class="input" id="mKind"><option value="Urine">${esc(diaperKindLabel('Urine'))}</option><option value="Stool">${esc(diaperKindLabel('Stool'))}</option><option value="Both">${esc(diaperKindLabel('Both'))}</option></select></div>
+                  <div><label class="field-label">${esc(t.stoolColor)}</label><select class="input" id="mColor"><option value="">${esc(t.none)}</option>${DIAPER_COLORS.map(c => `<option value="${c.id}">${esc(diaperColorLabel(c.id))}</option>`).join('')}</select></div>
                 </div>`;
-            } else if (t === 'sleep') {
-              dyn.innerHTML = `<div class="field-group"><label class="field-label">Duration (min)</label><input class="input" id="mDur" type="number" value="45" min="1" /></div>`;
-            } else if (t === 'meds') {
+            } else if (ty === 'sleep') {
+              dyn.innerHTML = `<div class="field-group"><label class="field-label">${esc(t.durationMin)}</label><input class="input" id="mDur" type="number" value="45" min="1" /></div>`;
+            } else if (ty === 'meds') {
               dyn.innerHTML = `
                 <div class="input-row field-group">
-                  <div><label class="field-label">Name</label><input class="input" id="mMed" type="text" placeholder="e.g. Vitamin D" /></div>
-                  <div><label class="field-label">Dose</label><input class="input" id="mDose" type="text" placeholder="e.g. 2 drops" /></div>
+                  <div><label class="field-label">${esc(t.name)}</label><input class="input" id="mMed" type="text" placeholder="${esc(t.medNameExample)}" /></div>
+                  <div><label class="field-label">${esc(t.dose)}</label><input class="input" id="mDose" type="text" placeholder="${esc(t.doseExample)}" /></div>
                 </div>`;
-            } else if (t === 'mood') {
-              dyn.innerHTML = `<div class="field-group"><label class="field-label">Mood</label><select class="input" id="mMood">${MOODS.map(m => `<option>${m}</option>`).join('')}</select></div>`;
+            } else if (ty === 'mood') {
+              dyn.innerHTML = `<div class="field-group"><label class="field-label">${esc(t.activities.mood)}</label><select class="input" id="mMood">${MOODS.map(m => `<option value="${m}">${esc(moodLabel(m))}</option>`).join('')}</select></div>`;
             } else {
               dyn.innerHTML = '';
             }
@@ -2431,7 +3052,7 @@
             } else if (type === 'sleep') {
               entry.durationMin = parseInt(root.querySelector('#mDur').value, 10) || 1;
             } else if (type === 'meds') {
-              entry.medName = root.querySelector('#mMed').value.trim() || 'Medication';
+              entry.medName = root.querySelector('#mMed').value.trim() || tr().defaultMedName;
               entry.dose = root.querySelector('#mDose').value.trim();
             } else if (type === 'mood') {
               entry.mood = root.querySelector('#mMood').value;
@@ -2444,26 +3065,27 @@
       }
 
       function openEditSheet(entry) {
+        const t = tr();
         let extra = '';
         if (entry.type === 'feed') {
           extra = `
             <div class="input-row field-group">
-              <div><label class="field-label">Side</label>
+              <div><label class="field-label">${esc(t.side)}</label>
                 <select class="input" id="eSide">
-                  ${['Left', 'Right', 'Both'].map(s => `<option ${entry.side === s ? 'selected' : ''}>${s}</option>`).join('')}
+                  ${['Left', 'Right', 'Both'].map(s => `<option value="${s}" ${entry.side === s ? 'selected' : ''}>${esc(sideLabel(s))}</option>`).join('')}
                 </select>
               </div>
-              <div><label class="field-label">Duration (min)</label>
+              <div><label class="field-label">${esc(t.durationMin)}</label>
                 <input class="input" id="eDur" type="number" min="1" value="${entry.durationMin || 0}" />
               </div>
             </div>`;
         } else if (entry.type === 'pump') {
           extra = `
             <div class="input-row field-group">
-              <div><label class="field-label">Amount (ml)</label>
+              <div><label class="field-label">${esc(t.amountMl)}</label>
                 <input class="input" id="eMl" type="number" min="0" value="${entry.amountMl || 0}" />
               </div>
-              <div><label class="field-label">Duration (min)</label>
+              <div><label class="field-label">${esc(t.durationMin)}</label>
                 <input class="input" id="eDur" type="number" min="0" value="${entry.durationMin || 0}" />
               </div>
             </div>`;
@@ -2471,43 +3093,43 @@
           const normalizedKind = entry.kind === 'Wet' ? 'Urine' : (entry.kind === 'Dirty' ? 'Stool' : entry.kind);
           extra = `
             <div class="input-row field-group">
-              <div><label class="field-label">Type</label>
+              <div><label class="field-label">${esc(t.type)}</label>
                 <select class="input" id="eKind">
-                  ${['Urine', 'Stool', 'Both'].map(k => `<option ${normalizedKind === k ? 'selected' : ''}>${k}</option>`).join('')}
+                  ${['Urine', 'Stool', 'Both'].map(k => `<option value="${k}" ${normalizedKind === k ? 'selected' : ''}>${esc(diaperKindLabel(k))}</option>`).join('')}
                 </select>
               </div>
-              <div><label class="field-label">Stool Color</label>
+              <div><label class="field-label">${esc(t.stoolColor)}</label>
                 <select class="input" id="eColor">
-                  <option value="">None</option>
-                  ${DIAPER_COLORS.map(c => `<option value="${c.id}" ${entry.color === c.id ? 'selected' : ''}>${c.label}</option>`).join('')}
+                  <option value="">${esc(t.none)}</option>
+                  ${DIAPER_COLORS.map(c => `<option value="${c.id}" ${entry.color === c.id ? 'selected' : ''}>${esc(diaperColorLabel(c.id))}</option>`).join('')}
                 </select>
               </div>
             </div>`;
         } else if (entry.type === 'sleep') {
-          extra = `<div class="field-group"><label class="field-label">Duration (min)</label><input class="input" id="eDur" type="number" min="1" value="${entry.durationMin || 0}" /></div>`;
+          extra = `<div class="field-group"><label class="field-label">${esc(t.durationMin)}</label><input class="input" id="eDur" type="number" min="1" value="${entry.durationMin || 0}" /></div>`;
         } else if (entry.type === 'meds') {
           extra = `
             <div class="input-row field-group">
-              <div><label class="field-label">Name</label><input class="input" id="eMed" type="text" value="${esc(entry.medName)}" /></div>
-              <div><label class="field-label">Dose</label><input class="input" id="eDose" type="text" value="${esc(entry.dose)}" /></div>
+              <div><label class="field-label">${esc(t.name)}</label><input class="input" id="eMed" type="text" value="${esc(entry.medName)}" /></div>
+              <div><label class="field-label">${esc(t.dose)}</label><input class="input" id="eDose" type="text" value="${esc(entry.dose)}" /></div>
             </div>`;
         } else if (entry.type === 'mood') {
-          extra = `<div class="field-group"><label class="field-label">Mood</label><select class="input" id="eMood">${MOODS.map(m => `<option ${entry.mood === m ? 'selected' : ''}>${m}</option>`).join('')}</select></div>`;
+          extra = `<div class="field-group"><label class="field-label">${esc(t.activities.mood)}</label><select class="input" id="eMood">${MOODS.map(m => `<option value="${m}" ${entry.mood === m ? 'selected' : ''}>${esc(moodLabel(m))}</option>`).join('')}</select></div>`;
         }
 
-        openSheet(`Edit ${activityTitle(entry.type)}`, `
+        openSheet(`${t.editPrefix} ${activityTitle(entry.type)}`, `
           <div class="field-group">
-            <label class="field-label" for="eTime">Time</label>
+            <label class="field-label" for="eTime">${esc(t.time)}</label>
             <input class="input" id="eTime" type="datetime-local" value="${toDatetimeLocal(entry.time)}" />
           </div>
           ${extra}
           <div class="field-group">
-            <label class="field-label" for="eNote">Note</label>
-            <input class="input" id="eNote" type="text" value="${esc(entry.note)}" placeholder="Optional note" />
+            <label class="field-label" for="eNote">${esc(t.note)}</label>
+            <input class="input" id="eNote" type="text" value="${esc(entry.note)}" placeholder="${esc(t.optionalNote)}" />
           </div>
           <div class="sheet-actions">
-            <button class="btn-block danger" id="eDeleteBtn">Delete</button>
-            <button class="btn-block primary" id="eSaveBtn">Save</button>
+            <button class="btn-block danger" id="eDeleteBtn">${esc(t.delete)}</button>
+            <button class="btn-block primary" id="eSaveBtn">${esc(t.save)}</button>
           </div>
         `, (root) => {
           root.querySelector('#eDeleteBtn').addEventListener('click', () => {
@@ -2544,6 +3166,7 @@
 
       function render() {
         applyTheme();
+        applyLanguage();
         renderHeader();
         if (activeTab === 'today') {
           renderGlance();
