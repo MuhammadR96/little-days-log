@@ -1,0 +1,2574 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Little Day Log" />
+  <meta name="theme-color" id="themeColorMeta" content="#0c0d0f" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%2315171a'/%3E%3Cpath d='M86 73a32 32 0 1 1-40-40 25 25 0 0 0 40 40z' fill='none' stroke='%23cfa97e' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='82' cy='42' r='4.5' fill='%23cfa97e'/%3E%3C/svg%3E" />
+  <title>Little Day Log</title>
+  <style>
+    :root {
+      --bg: #0c0d0f;
+      --surface: #15171a;
+      --surface-2: #1e2126;
+      --surface-hover: #252930;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text: #eceae4;
+      --text-muted: #8a8f98;
+      --text-faint: #5b6069;
+      --accent: #cfa97e;
+      --accent-ink: #14110d;
+      --accent-soft: rgba(207, 169, 126, 0.14);
+      --sleep: #8fa4c2;
+      --sleep-soft: rgba(143, 164, 194, 0.15);
+      --sage: #8da994;
+      --sage-soft: rgba(141, 169, 148, 0.15);
+      --danger: #c97373;
+      --danger-soft: rgba(201, 115, 115, 0.14);
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      --radius: 16px;
+      --radius-sm: 11px;
+    }
+
+    [data-theme="light"] {
+      --bg: #f6f4ef;
+      --surface: #ffffff;
+      --surface-2: #eeebe4;
+      --surface-hover: #e5e1d8;
+      --border: rgba(28, 25, 23, 0.08);
+      --border-strong: rgba(28, 25, 23, 0.16);
+      --text: #1f1e1c;
+      --text-muted: #726e67;
+      --text-faint: #a19c93;
+      --accent: #9b7347;
+      --accent-ink: #ffffff;
+      --accent-soft: rgba(155, 115, 71, 0.12);
+      --sleep: #5a7496;
+      --sleep-soft: rgba(90, 116, 150, 0.13);
+      --sage: #587b62;
+      --sage-soft: rgba(88, 123, 98, 0.13);
+      --danger: #b55353;
+      --danger-soft: rgba(181, 83, 83, 0.12);
+      --shadow: 0 12px 32px rgba(28, 25, 23, 0.1);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 15px;
+      line-height: 1.4;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+    }
+
+    button, input, textarea, select {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      padding: 0;
+    }
+
+    .app {
+      max-width: 440px;
+      margin: 0 auto;
+      min-height: 100vh;
+      padding: calc(18px + env(safe-area-inset-top, 0px)) 16px calc(96px + env(safe-area-inset-bottom, 0px));
+      position: relative;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .brand-title {
+      font-size: 17px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      margin: 0;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .seg-nav {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+    }
+
+    .seg-nav button {
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 5px 12px;
+      border-radius: 999px;
+      color: var(--text-muted);
+      transition: background 0.16s, color 0.16s;
+    }
+
+    .seg-nav button.active {
+      background: var(--surface-2);
+      color: var(--text);
+    }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .icon-btn:hover {
+      background: var(--surface-2);
+      color: var(--text);
+    }
+
+    /* At a Glance Strip */
+    .glance-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .glance-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 10px 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .glance-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      letter-spacing: 0.01em;
+    }
+
+    .glance-val {
+      font-size: 13.5px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .glance-meta {
+      font-size: 11px;
+      color: var(--text-faint);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Active Timers */
+    .active-timers {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .timer-banner {
+      background: var(--surface);
+      border: 1px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .timer-banner.sleep-timer {
+      border-color: var(--sleep);
+    }
+
+    .timer-banner.pump-timer {
+      border-color: var(--sage);
+    }
+
+    .timer-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      flex-shrink: 0;
+      animation: pulse 1.8s ease-in-out infinite;
+    }
+
+    .sleep-timer .pulse-dot { background: var(--sleep); }
+    .pump-timer .pulse-dot { background: var(--sage); }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.35; transform: scale(0.85); }
+    }
+
+    .timer-info {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .timer-title {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .timer-clock {
+      font-size: 19px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.01em;
+    }
+
+    .timer-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pill-btn {
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      transition: background 0.15s;
+    }
+
+    .pill-btn:hover { background: var(--surface-hover); }
+
+    .pill-btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-ink);
+      font-weight: 600;
+    }
+
+    .sleep-timer .pill-btn.primary {
+      background: var(--sleep);
+      border-color: var(--sleep);
+      color: #0d1117;
+    }
+
+    .pump-timer .pill-btn.primary {
+      background: var(--sage);
+      border-color: var(--sage);
+      color: #0d130f;
+    }
+
+    /* Quick Log Grid */
+    .quick-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 9px;
+      margin-bottom: 24px;
+    }
+
+    .tile {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 13px 6px 11px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 82px;
+      position: relative;
+      transition: transform 0.1s ease, background 0.15s, border-color 0.15s;
+    }
+
+    .tile:hover {
+      background: var(--surface-2);
+    }
+
+    .tile:active {
+      transform: scale(0.96);
+    }
+
+    .tile.is-active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .tile.is-active.sleep-active {
+      border-color: var(--sleep);
+      background: var(--sleep-soft);
+    }
+
+    .tile.is-active.pump-active {
+      border-color: var(--sage);
+      background: var(--sage-soft);
+    }
+
+    .tile-icon {
+      width: 22px;
+      height: 22px;
+      color: var(--text);
+      opacity: 0.92;
+    }
+
+    .tile-name {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    .tile-sub {
+      font-size: 10px;
+      color: var(--text-muted);
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Timeline Section */
+    .section-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+
+    .date-nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .date-nav-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+
+    .date-nav-btn:disabled {
+      opacity: 0.3;
+      cursor: default;
+    }
+
+    .section-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      letter-spacing: -0.01em;
+    }
+
+    .text-link {
+      font-size: 12px;
+      color: var(--text-muted);
+      padding: 4px 8px;
+      border-radius: 8px;
+      transition: color 0.15s, background 0.15s;
+    }
+
+    .text-link:hover {
+      color: var(--text);
+      background: var(--surface);
+    }
+
+    .log-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .log-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 11px 12px;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      width: 100%;
+      text-align: left;
+      transition: background 0.14s, border-color 0.14s;
+    }
+
+    .log-item:hover {
+      background: var(--surface-2);
+      border-color: var(--border-strong);
+    }
+
+    .log-time {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      width: 60px;
+      flex-shrink: 0;
+    }
+
+    .log-icon-wrap {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--surface-2);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .log-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .log-main {
+      font-size: 13.5px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .log-detail {
+      color: var(--text-muted);
+      font-weight: 400;
+      font-size: 13px;
+    }
+
+    .log-note {
+      font-size: 12px;
+      color: var(--text-faint);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .color-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+      border: 1px solid rgba(255,255,255,0.2);
+      flex-shrink: 0;
+    }
+
+    .empty-state {
+      background: var(--surface);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius);
+      padding: 32px 20px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 13.5px;
+    }
+
+    .empty-state p {
+      margin: 0 0 12px;
+    }
+
+    /* Summary View */
+    .hidden { display: none !important; }
+
+    .range-tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .range-tab {
+      flex: 1;
+      padding: 8px 10px;
+      font-size: 12.5px;
+      font-weight: 500;
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      text-align: center;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+    }
+
+    .range-tab.active {
+      background: var(--surface-2);
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 9px;
+      margin-bottom: 18px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 13px 14px;
+    }
+
+    .stat-label {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .stat-value {
+      font-size: 20px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+    }
+
+    .stat-sub {
+      font-size: 11.5px;
+      color: var(--text-faint);
+      margin-top: 3px;
+    }
+
+    .card-block {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .card-block-title {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text);
+      margin: 0 0 10px;
+    }
+
+    .day-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .day-table th {
+      text-align: left;
+      color: var(--text-faint);
+      font-weight: 500;
+      padding: 0 4px 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .day-table td {
+      padding: 8px 4px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    .day-table td:first-child {
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    .day-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .export-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .btn-block {
+      flex: 1;
+      padding: 11px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 600;
+      text-align: center;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      transition: background 0.15s;
+    }
+
+    .btn-block:hover { background: var(--surface-hover); }
+
+    .btn-block.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    .btn-block.danger {
+      color: var(--danger);
+      background: var(--danger-soft);
+      border-color: transparent;
+    }
+
+    .data-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 18px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Bottom Sheet Modal */
+    .sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.58);
+      backdrop-filter: blur(3px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 50;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s ease;
+    }
+
+    .sheet-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .sheet {
+      width: 100%;
+      max-width: 440px;
+      background: var(--surface);
+      border-top: 1px solid var(--border-strong);
+      border-radius: 22px 22px 0 0;
+      padding: 14px 18px 26px;
+      box-shadow: var(--shadow);
+      transform: translateY(24px);
+      transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+      max-height: 88vh;
+      overflow-y: auto;
+    }
+
+    .sheet-backdrop.open .sheet {
+      transform: translateY(0);
+    }
+
+    .sheet-handle {
+      width: 36px;
+      height: 4px;
+      border-radius: 99px;
+      background: var(--border-strong);
+      margin: 0 auto 14px;
+    }
+
+    .sheet-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .sheet-title {
+      font-size: 16px;
+      font-weight: 600;
+      margin: 0;
+    }
+
+    .sheet-close {
+      font-size: 13px;
+      color: var(--text-muted);
+      padding: 4px 8px;
+    }
+
+    .field-group {
+      margin-bottom: 14px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .chip {
+      padding: 9px 13px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--text);
+      transition: background 0.14s, border-color 0.14s;
+    }
+
+    .chip.selected {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .chip.grow {
+      flex: 1;
+      text-align: center;
+    }
+
+    .med-preset-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .med-preset-btn {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      text-align: left;
+      transition: background 0.14s, border-color 0.14s;
+    }
+
+    .med-preset-btn:hover {
+      background: var(--surface-hover);
+      border-color: var(--border-strong);
+    }
+
+    .med-preset-main {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .med-preset-name {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .med-preset-sub {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .med-badge {
+      font-size: 11px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .med-badge.done {
+      background: var(--sage-soft);
+      border-color: var(--sage);
+      color: var(--sage);
+    }
+
+    .input {
+      width: 100%;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 14px;
+      color: var(--text);
+      outline: none;
+    }
+
+    .input:focus {
+      border-color: var(--accent);
+    }
+
+    .input-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .swatch-row {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
+    }
+
+    .swatch-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      padding: 7px 4px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      background: var(--surface-2);
+    }
+
+    .swatch-btn.selected {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .swatch-circle {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 1px solid rgba(255,255,255,0.18);
+    }
+
+    .swatch-name {
+      font-size: 10.5px;
+      color: var(--text-muted);
+    }
+
+    .sheet-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 18px;
+    }
+
+    .divider-text {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 14px 0;
+      color: var(--text-faint);
+      font-size: 11.5px;
+    }
+
+    .divider-text::before, .divider-text::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 20px;
+      transform: translateX(-50%) translateY(18px);
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: var(--shadow);
+      z-index: 60;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+      max-width: calc(100vw - 32px);
+    }
+
+    .toast.show {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .toast-action {
+      color: var(--accent);
+      font-weight: 600;
+      font-size: 12.5px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="brand">
+        <h1 class="brand-title">Little Day Log</h1>
+        <span class="brand-sub" id="headerDate"></span>
+      </div>
+      <div class="header-actions">
+        <div class="seg-nav" role="tablist">
+          <button id="tabToday" class="active" role="tab" aria-selected="true">Today</button>
+          <button id="tabSummary" role="tab" aria-selected="false">Summary</button>
+        </div>
+        <button class="icon-btn" id="themeToggle" title="Switch light / dark theme" aria-label="Toggle theme"></button>
+      </div>
+    </header>
+
+    <!-- TODAY VIEW -->
+    <main id="viewToday">
+      <section class="glance-strip" id="glanceStrip" aria-label="At a glance"></section>
+      <section class="active-timers hidden" id="activeTimers"></section>
+      <section class="quick-grid" id="quickGrid" aria-label="Quick log activities"></section>
+
+      <section aria-label="Daily timeline">
+        <div class="section-bar">
+          <div class="date-nav">
+            <button class="date-nav-btn" id="prevDayBtn" aria-label="Previous day">‹</button>
+            <span class="section-title" id="selectedDayLabel">Today</span>
+            <button class="date-nav-btn" id="nextDayBtn" aria-label="Next day">›</button>
+          </div>
+          <button class="text-link" id="addManualBtn">+ Past entry</button>
+        </div>
+        <div class="log-list" id="logList"></div>
+      </section>
+    </main>
+
+    <!-- SUMMARY VIEW -->
+    <main id="viewSummary" class="hidden">
+      <div class="range-tabs" id="rangeTabs">
+        <button class="range-tab active" data-range="today">Today</button>
+        <button class="range-tab" data-range="7d">Last 7 Days</button>
+        <button class="range-tab" data-range="all">All Time</button>
+      </div>
+
+      <div class="stats-grid" id="statsGrid"></div>
+
+      <div class="card-block">
+        <h2 class="card-block-title">Daily Totals</h2>
+        <div id="dailyTableWrap"></div>
+      </div>
+
+      <div class="card-block">
+        <h2 class="card-block-title">Pediatrician CSV Export</h2>
+        <div style="font-size: 12.5px; color: var(--text-muted);">
+          Exports date, 12h time, activity, side/type, duration (min), amount (ml), diaper color, meds, mood, and notes.
+        </div>
+        <div class="export-row">
+          <button class="btn-block primary" id="downloadCsvBtn">Download CSV</button>
+          <button class="btn-block" id="copyCsvBtn">Copy CSV</button>
+        </div>
+      </div>
+
+      <div class="card-block">
+        <h2 class="card-block-title">Backup &amp; Restore</h2>
+        <div id="backupMeta" style="font-size: 12.5px; color: var(--text-muted);">
+          Save a full copy of your logs to keep safe or move to a new phone.
+        </div>
+        <div class="export-row">
+          <button class="btn-block" id="backupJsonBtn">Save Backup</button>
+          <button class="btn-block" id="restoreJsonBtn">Restore Backup</button>
+          <input type="file" id="restoreFileInput" accept="application/json,.json" class="hidden" />
+        </div>
+      </div>
+
+      <div class="data-footer">
+        <button class="text-link" id="loadSampleBtn">Load sample day</button>
+        <button class="text-link" id="clearAllBtn" style="color: var(--danger);">Clear all data</button>
+      </div>
+    </main>
+  </div>
+
+  <!-- Bottom Sheet Modal -->
+  <div class="sheet-backdrop" id="sheetBackdrop" aria-hidden="true">
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+      <div class="sheet-handle"></div>
+      <div class="sheet-head">
+        <h2 class="sheet-title" id="sheetTitle">Log</h2>
+        <button class="sheet-close" id="sheetClose">Close</button>
+      </div>
+      <div id="sheetBody"></div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button class="toast-action hidden" id="toastAction">Undo</button>
+  </div>
+  <script>
+    (() => {
+      const STORAGE_KEY = 'little_day_log_v1';
+
+      const ACTIVITIES = [
+        { id: 'feed', label: 'Feed', icon: 'feed' },
+        { id: 'pump', label: 'Pump', icon: 'pump' },
+        { id: 'diaper', label: 'Diaper', icon: 'diaper' },
+        { id: 'sleep', label: 'Sleep', icon: 'sleep' },
+        { id: 'meds', label: 'Meds', icon: 'meds' },
+        { id: 'saline', label: 'Saline', icon: 'saline' },
+        { id: 'bath', label: 'Bath', icon: 'bath' },
+        { id: 'clothes', label: 'Clothes', icon: 'clothes' },
+        { id: 'mood', label: 'Mood', icon: 'mood' }
+      ];
+
+      const PRESET_MEDS = [
+        { name: 'Vitamin D', dose: '2 drops', schedule: 'Daily', dailyTarget: 1, defaultNote: '' },
+        { name: 'Dentinox', dose: '2.5 cm', schedule: 'In formula', dailyTarget: null, defaultNote: 'In formula' },
+        { name: 'Maalox', dose: '1 cm', schedule: 'After breastfeeding · 3×/day', dailyTarget: 3, defaultNote: 'After breastfeeding' },
+        { name: 'Avamys', dose: '1 spray each nostril', schedule: '2×/day', dailyTarget: 2, defaultNote: '' }
+      ];
+
+      const DIAPER_COLORS = [
+        { id: 'yellow', label: 'Yellow', hex: '#d8b44c' },
+        { id: 'mustard', label: 'Mustard', hex: '#b6892d' },
+        { id: 'green', label: 'Green', hex: '#6c8b53' },
+        { id: 'brown', label: 'Brown', hex: '#7a5438' },
+        { id: 'dark', label: 'Dark', hex: '#3a3532' },
+        { id: 'pale', label: 'Pale/Red', hex: '#c76868' }
+      ];
+
+      const MOODS = ['Calm', 'Happy', 'Sleepy', 'Fussy', 'Crying'];
+
+      const ICONS = {
+        feed: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c-2.8 4-6 7-6 11a6 6 0 0 0 12 0c0-4-3.2-7-6-11z"/></svg>',
+        pump: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6"/><path d="M10 3v3l-2.5 3.2A3 3 0 0 0 7 11v7a3 3 0 0 0 3 3h4a3 3 0 0 0 3-3v-7a3 3 0 0 0-.5-1.8L14 6V3"/><path d="M7 14h10"/></svg>',
+        diaper: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16v4a8 8 0 0 1-16 0V7z"/><path d="M4 10h3.5a3.5 3.5 0 0 1 3.5 3.5V19"/><path d="M20 10h-3.5a3.5 3.5 0 0 0-3.5 3.5V19"/></svg>',
+        sleep: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a6.8 6.8 0 0 0 11 11z"/></svg>',
+        meds: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M9 10V6a3 3 0 0 1 6 0v4"/><path d="M12 13v4"/><path d="M10 15h4"/></svg>',
+        saline: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3"/><path d="M9 6h6l1 4H8l1-4z"/><rect x="7" y="10" width="10" height="10" rx="2"/><path d="M12 13.5c-1.1 1.5-2 2.4-2 3.3a2 2 0 0 0 4 0c0-.9-.9-1.8-2-3.3z"/></svg>',
+        bath: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16v2a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5v-2z"/><path d="M7 12V6a2 2 0 0 1 4 0"/><path d="M7 19l-1 2"/><path d="M17 19l1 2"/></svg>',
+        clothes: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4l4 2 4-2 4 3-2 4-2-1v10H8V10l-2 1-2-4 4-3z"/></svg>',
+        mood: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9 10h.01"/><path d="M15 10h.01"/><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0"/></svg>',
+        sun: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/></svg>',
+        moon: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a6.8 6.8 0 0 0 11 11z"/></svg>'
+      };
+
+      const defaultState = () => ({
+        theme: 'dark',
+        entries: [],
+        timers: { feed: null, pump: null, sleep: null },
+        lastFeedSide: 'Left',
+        recentMeds: []
+      });
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return defaultState();
+          const parsed = JSON.parse(raw);
+          return {
+            ...defaultState(),
+            ...parsed,
+            timers: { feed: null, pump: null, sleep: null, ...(parsed.timers || {}) }
+          };
+        } catch {
+          return defaultState();
+        }
+      }
+
+      let state = loadState();
+      let activeTab = 'today';
+      let summaryRange = 'today';
+      let selectedDateKey = toDateKey(new Date());
+      let lastUndo = null;
+      let toastTimer = null;
+
+      function saveState() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+      }
+
+      function uid() {
+        return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+      }
+
+      function toDateKey(date) {
+        const d = new Date(date);
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+      }
+
+      function formatTime12(ts) {
+        const d = new Date(ts);
+        let h = d.getHours();
+        const m = String(d.getMinutes()).padStart(2, '0');
+        const ap = h >= 12 ? 'PM' : 'AM';
+        h = h % 12 || 12;
+        return `${h}:${m} ${ap}`;
+      }
+
+      function formatDateHeading(key) {
+        const todayKey = toDateKey(new Date());
+        const yest = new Date();
+        yest.setDate(yest.getDate() - 1);
+        if (key === todayKey) return 'Today';
+        if (key === toDateKey(yest)) return 'Yesterday';
+        const [y, m, d] = key.split('-').map(Number);
+        return new Date(y, m - 1, d).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+      }
+
+      function formatDurationMin(mins) {
+        const m = Math.max(0, Math.round(mins || 0));
+        if (m < 60) return `${m}m`;
+        const h = Math.floor(m / 60);
+        const rem = m % 60;
+        return rem ? `${h}h ${rem}m` : `${h}h`;
+      }
+
+      function formatStopwatch(ms) {
+        const totalSec = Math.max(0, Math.floor(ms / 1000));
+        const h = Math.floor(totalSec / 3600);
+        const m = Math.floor((totalSec % 3600) / 60);
+        const s = totalSec % 60;
+        const mm = String(m).padStart(2, '0');
+        const ss = String(s).padStart(2, '0');
+        return h > 0 ? `${h}:${mm}:${ss}` : `${mm}:${ss}`;
+      }
+
+      function formatAgo(ts) {
+        if (!ts) return '—';
+        const mins = Math.max(0, Math.floor((Date.now() - ts) / 60000));
+        if (mins < 1) return 'Just now';
+        if (mins < 60) return `${mins}m ago`;
+        const h = Math.floor(mins / 60);
+        const rem = mins % 60;
+        if (h < 24) return rem ? `${h}h ${rem}m` : `${h}h ago`;
+        return `${Math.floor(h / 24)}d ago`;
+      }
+
+      function toDatetimeLocal(ts) {
+        const d = new Date(ts);
+        const pad = n => String(n).padStart(2, '0');
+        return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+      }
+
+      function esc(str) {
+        return String(str || '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+      }
+
+      function showToast(text, undoFn) {
+        const toast = document.getElementById('toast');
+        const tText = document.getElementById('toastText');
+        const tAct = document.getElementById('toastAction');
+        tText.textContent = text;
+        lastUndo = undoFn || null;
+        tAct.classList.toggle('hidden', !undoFn);
+        toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toast.classList.remove('show');
+          lastUndo = null;
+        }, 4200);
+      }
+
+      document.getElementById('toastAction').addEventListener('click', () => {
+        if (lastUndo) {
+          lastUndo();
+          lastUndo = null;
+        }
+        document.getElementById('toast').classList.remove('show');
+      });
+
+      function addEntry(entry, silent) {
+        const item = { id: uid(), time: Date.now(), note: '', ...entry };
+        state.entries.push(item);
+        state.entries.sort((a, b) => b.time - a.time);
+        if (item.type === 'feed' && item.side && item.side !== 'Both') {
+          state.lastFeedSide = item.side;
+        }
+        if (item.type === 'meds' && item.medName) {
+          const label = item.dose ? `${item.medName} (${item.dose})` : item.medName;
+          state.recentMeds = [label, ...state.recentMeds.filter(m => m.toLowerCase() !== label.toLowerCase())].slice(0, 6);
+        }
+        saveState();
+        render();
+        if (!silent) {
+          showToast(`Logged ${activityTitle(item.type)}`, () => {
+            state.entries = state.entries.filter(e => e.id !== item.id);
+            saveState();
+            render();
+          });
+        }
+        return item;
+      }
+
+      function updateEntry(id, patch) {
+        const idx = state.entries.findIndex(e => e.id === id);
+        if (idx === -1) return;
+        state.entries[idx] = { ...state.entries[idx], ...patch };
+        state.entries.sort((a, b) => b.time - a.time);
+        saveState();
+        render();
+        showToast('Entry updated');
+      }
+
+      function deleteEntry(id) {
+        const removed = state.entries.find(e => e.id === id);
+        if (!removed) return;
+        state.entries = state.entries.filter(e => e.id !== id);
+        saveState();
+        render();
+        showToast('Entry deleted', () => {
+          state.entries.push(removed);
+          state.entries.sort((a, b) => b.time - a.time);
+          saveState();
+          render();
+        });
+      }
+
+      function activityTitle(type) {
+        const found = ACTIVITIES.find(a => a.id === type);
+        return found ? found.label : type;
+      }
+
+      function nextSuggestedSide() {
+        return state.lastFeedSide === 'Left' ? 'Right' : 'Left';
+      }
+
+      /* Theme */
+      function applyTheme() {
+        document.documentElement.setAttribute('data-theme', state.theme);
+        document.getElementById('themeToggle').innerHTML = state.theme === 'dark' ? ICONS.sun : ICONS.moon;
+        const meta = document.getElementById('themeColorMeta');
+        if (meta) meta.setAttribute('content', state.theme === 'dark' ? '#0c0d0f' : '#f6f4ef');
+      }
+
+      /* Home-screen App Icon & Manifest (iOS + Android) */
+      (function setupHomeScreenApp() {
+        try {
+          const canvas = document.createElement('canvas');
+          canvas.width = 512;
+          canvas.height = 512;
+          const ctx = canvas.getContext('2d');
+          if (!ctx) return;
+
+          // Dark rounded background
+          ctx.fillStyle = '#15171a';
+          ctx.fillRect(0, 0, 512, 512);
+
+          // Soft warm crescent moon
+          ctx.save();
+          ctx.strokeStyle = '#cfa97e';
+          ctx.lineWidth = 24;
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          ctx.beginPath();
+          ctx.arc(256, 256, 118, 0.25 * Math.PI, 1.35 * Math.PI, false);
+          ctx.arc(302, 210, 96, 1.15 * Math.PI, 0.45 * Math.PI, true);
+          ctx.closePath();
+          ctx.stroke();
+
+          // Small star dot
+          ctx.fillStyle = '#cfa97e';
+          ctx.beginPath();
+          ctx.arc(330, 174, 18, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+
+          const iconUrl = canvas.toDataURL('image/png');
+          const appleLink = document.createElement('link');
+          appleLink.rel = 'apple-touch-icon';
+          appleLink.href = iconUrl;
+          document.head.appendChild(appleLink);
+
+          const manifest = {
+            name: 'Little Day Log',
+            short_name: 'Day Log',
+            start_url: './',
+            display: 'standalone',
+            background_color: '#0c0d0f',
+            theme_color: '#0c0d0f',
+            icons: [{ src: iconUrl, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }]
+          };
+          const mBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+          const mLink = document.createElement('link');
+          mLink.rel = 'manifest';
+          mLink.href = URL.createObjectURL(mBlob);
+          document.head.appendChild(mLink);
+        } catch {}
+      })();
+
+      document.getElementById('themeToggle').addEventListener('click', () => {
+        state.theme = state.theme === 'dark' ? 'light' : 'dark';
+        saveState();
+        applyTheme();
+      });
+
+      /* Navigation */
+      function switchTab(tab) {
+        activeTab = tab;
+        document.getElementById('viewToday').classList.toggle('hidden', tab !== 'today');
+        document.getElementById('viewSummary').classList.toggle('hidden', tab !== 'summary');
+        document.getElementById('tabToday').classList.toggle('active', tab === 'today');
+        document.getElementById('tabSummary').classList.toggle('active', tab === 'summary');
+        document.getElementById('tabToday').setAttribute('aria-selected', tab === 'today');
+        document.getElementById('tabSummary').setAttribute('aria-selected', tab === 'summary');
+        render();
+      }
+
+      document.getElementById('tabToday').addEventListener('click', () => switchTab('today'));
+      document.getElementById('tabSummary').addEventListener('click', () => switchTab('summary'));
+
+      document.getElementById('prevDayBtn').addEventListener('click', () => {
+        const [y, m, d] = selectedDateKey.split('-').map(Number);
+        const dt = new Date(y, m - 1, d - 1);
+        selectedDateKey = toDateKey(dt);
+        renderTimeline();
+      });
+
+      document.getElementById('nextDayBtn').addEventListener('click', () => {
+        const todayKey = toDateKey(new Date());
+        if (selectedDateKey >= todayKey) return;
+        const [y, m, d] = selectedDateKey.split('-').map(Number);
+        const dt = new Date(y, m - 1, d + 1);
+        selectedDateKey = toDateKey(dt);
+        renderTimeline();
+      });
+
+      document.getElementById('addManualBtn').addEventListener('click', () => openManualPickerSheet());
+
+      /* Render Functions */
+      function renderHeader() {
+        document.getElementById('headerDate').textContent = new Date().toLocaleDateString('en-US', {
+          weekday: 'short', month: 'short', day: 'numeric'
+        });
+      }
+
+      function renderGlance() {
+        const lastFeed = state.entries.find(e => e.type === 'feed');
+        const lastDiaper = state.entries.find(e => e.type === 'diaper');
+        const lastSleep = state.entries.find(e => e.type === 'sleep');
+
+        const feedVal = state.timers.feed ? 'Feeding' : formatAgo(lastFeed?.time);
+        const feedMeta = state.timers.feed
+          ? `${state.timers.feed.side} · active`
+          : lastFeed
+            ? `${lastFeed.side || 'Feed'}${lastFeed.durationMin ? ' · ' + formatDurationMin(lastFeed.durationMin) : ''}`
+            : `Next: ${nextSuggestedSide()}`;
+
+        const diaperVal = formatAgo(lastDiaper?.time);
+        const diaperMeta = lastDiaper ? (lastDiaper.kind || 'Logged') : 'No entries';
+
+        let sleepVal = 'Awake';
+        let sleepMeta = 'No sleep logged';
+        if (state.timers.sleep) {
+          sleepVal = 'Sleeping';
+          sleepMeta = formatDurationMin((Date.now() - state.timers.sleep.start) / 60000);
+        } else if (lastSleep) {
+          const endTs = lastSleep.time + (lastSleep.durationMin || 0) * 60000;
+          const awakeMins = Math.max(0, Math.floor((Date.now() - endTs) / 60000));
+          sleepVal = awakeMins < 60 ? `${awakeMins}m` : formatDurationMin(awakeMins);
+          sleepMeta = 'Awake since nap';
+        }
+
+        document.getElementById('glanceStrip').innerHTML = `
+          <div class="glance-card">
+            <span class="glance-label">Last feed</span>
+            <span class="glance-val">${esc(feedVal)}</span>
+            <span class="glance-meta">${esc(feedMeta)}</span>
+          </div>
+          <div class="glance-card">
+            <span class="glance-label">Last diaper</span>
+            <span class="glance-val">${esc(diaperVal)}</span>
+            <span class="glance-meta">${esc(diaperMeta)}</span>
+          </div>
+          <div class="glance-card">
+            <span class="glance-label">${state.timers.sleep ? 'Sleep' : 'Awake'}</span>
+            <span class="glance-val">${esc(sleepVal)}</span>
+            <span class="glance-meta">${esc(sleepMeta)}</span>
+          </div>
+        `;
+      }
+
+      function renderActiveTimers() {
+        const wrap = document.getElementById('activeTimers');
+        const banners = [];
+        const now = Date.now();
+
+        if (state.timers.feed) {
+          const t = state.timers.feed;
+          const other = t.side === 'Left' ? 'Right' : 'Left';
+          banners.push(`
+            <div class="timer-banner">
+              <div class="timer-left">
+                <span class="pulse-dot"></span>
+                <div class="timer-info">
+                  <span class="timer-title">Breastfeed · ${esc(t.side)}</span>
+                  <span class="timer-clock" data-timer="feed">${formatStopwatch(now - t.start)}</span>
+                </div>
+              </div>
+              <div class="timer-actions">
+                <button class="pill-btn" data-action="switch-feed">→ ${other}</button>
+                <button class="pill-btn primary" data-action="stop-feed">Stop</button>
+              </div>
+            </div>
+          `);
+        }
+
+        if (state.timers.pump) {
+          const t = state.timers.pump;
+          banners.push(`
+            <div class="timer-banner pump-timer">
+              <div class="timer-left">
+                <span class="pulse-dot"></span>
+                <div class="timer-info">
+                  <span class="timer-title">Pumping · ${esc(t.side || 'Both')}</span>
+                  <span class="timer-clock" data-timer="pump">${formatStopwatch(now - t.start)}</span>
+                </div>
+              </div>
+              <div class="timer-actions">
+                <button class="pill-btn" data-action="cancel-pump">Cancel</button>
+                <button class="pill-btn primary" data-action="stop-pump">Stop</button>
+              </div>
+            </div>
+          `);
+        }
+
+        if (state.timers.sleep) {
+          const t = state.timers.sleep;
+          banners.push(`
+            <div class="timer-banner sleep-timer">
+              <div class="timer-left">
+                <span class="pulse-dot"></span>
+                <div class="timer-info">
+                  <span class="timer-title">Sleeping · since ${formatTime12(t.start)}</span>
+                  <span class="timer-clock" data-timer="sleep">${formatStopwatch(now - t.start)}</span>
+                </div>
+              </div>
+              <div class="timer-actions">
+                <button class="pill-btn" data-action="cancel-sleep">Cancel</button>
+                <button class="pill-btn primary" data-action="stop-sleep">Wake</button>
+              </div>
+            </div>
+          `);
+        }
+
+        wrap.classList.toggle('hidden', banners.length === 0);
+        wrap.innerHTML = banners.join('');
+      }
+
+      document.getElementById('activeTimers').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-action]');
+        if (!btn) return;
+        const act = btn.dataset.action;
+
+        if (act === 'switch-feed' && state.timers.feed) {
+          state.timers.feed.side = state.timers.feed.side === 'Left' ? 'Right' : 'Left';
+          state.timers.feed.switched = true;
+          saveState();
+          render();
+        } else if (act === 'stop-feed' && state.timers.feed) {
+          const t = state.timers.feed;
+          const mins = Math.max(1, Math.round((Date.now() - t.start) / 60000));
+          const side = t.switched ? 'Both' : t.side;
+          state.lastFeedSide = t.side;
+          state.timers.feed = null;
+          addEntry({ type: 'feed', time: t.start, durationMin: mins, side });
+        } else if (act === 'stop-pump' && state.timers.pump) {
+          const t = state.timers.pump;
+          const mins = Math.max(1, Math.round((Date.now() - t.start) / 60000));
+          openPumpSheet({ start: t.start, durationMin: mins, side: t.side || 'Both', fromTimer: true });
+        } else if (act === 'cancel-pump') {
+          state.timers.pump = null;
+          saveState();
+          render();
+        } else if (act === 'stop-sleep' && state.timers.sleep) {
+          const t = state.timers.sleep;
+          const mins = Math.max(1, Math.round((Date.now() - t.start) / 60000));
+          state.timers.sleep = null;
+          addEntry({ type: 'sleep', time: t.start, durationMin: mins });
+        } else if (act === 'cancel-sleep') {
+          state.timers.sleep = null;
+          saveState();
+          render();
+        }
+      });
+
+      function renderQuickGrid() {
+        const todayEntries = state.entries.filter(e => toDateKey(e.time) === toDateKey(new Date()));
+        const feedCount = todayEntries.filter(e => e.type === 'feed').length;
+        const diaperCount = todayEntries.filter(e => e.type === 'diaper').length;
+        const pumpMl = todayEntries.filter(e => e.type === 'pump').reduce((s, e) => s + (Number(e.amountMl) || 0), 0);
+
+        const html = ACTIVITIES.map(act => {
+          let activeCls = '';
+          let sub = '';
+
+          if (act.id === 'feed') {
+            if (state.timers.feed) {
+              activeCls = 'is-active';
+              sub = state.timers.feed.side;
+            } else {
+              sub = feedCount ? `${feedCount} today · ${nextSuggestedSide()[0]}` : `Next: ${nextSuggestedSide()[0]}`;
+            }
+          } else if (act.id === 'pump') {
+            if (state.timers.pump) {
+              activeCls = 'is-active pump-active';
+              sub = 'Running';
+            } else {
+              sub = pumpMl ? `${pumpMl} ml` : 'ml';
+            }
+          } else if (act.id === 'diaper') {
+            sub = diaperCount ? `${diaperCount} today` : 'Urine/Stool';
+          } else if (act.id === 'sleep') {
+            if (state.timers.sleep) {
+              activeCls = 'is-active sleep-active';
+              sub = 'Asleep';
+            } else {
+              sub = 'Timer';
+            }
+          } else if (act.id === 'meds') {
+            const medCount = todayEntries.filter(e => e.type === 'meds').length;
+            sub = medCount ? `${medCount} today` : '4 presets';
+          } else if (act.id === 'saline') {
+            const salCount = todayEntries.filter(e => e.type === 'saline').length;
+            sub = salCount ? `${salCount} today` : '1-tap';
+          } else if (act.id === 'bath' || act.id === 'clothes') {
+            sub = '1-tap';
+          }
+
+          return `
+            <button class="tile ${activeCls}" data-activity="${act.id}">
+              <span class="tile-icon">${ICONS[act.icon]}</span>
+              <span class="tile-name">${act.label}</span>
+              ${sub ? `<span class="tile-sub">${esc(sub)}</span>` : ''}
+            </button>
+          `;
+        }).join('');
+
+        document.getElementById('quickGrid').innerHTML = html;
+      }
+
+      document.getElementById('quickGrid').addEventListener('click', (e) => {
+        const tile = e.target.closest('[data-activity]');
+        if (!tile) return;
+        const type = tile.dataset.activity;
+
+        if (type === 'feed') {
+          if (state.timers.feed) {
+            const t = state.timers.feed;
+            const mins = Math.max(1, Math.round((Date.now() - t.start) / 60000));
+            const side = t.switched ? 'Both' : t.side;
+            state.lastFeedSide = t.side;
+            state.timers.feed = null;
+            addEntry({ type: 'feed', time: t.start, durationMin: mins, side });
+          } else {
+            openFeedSheet();
+          }
+        } else if (type === 'pump') {
+          if (state.timers.pump) {
+            const t = state.timers.pump;
+            const mins = Math.max(1, Math.round((Date.now() - t.start) / 60000));
+            openPumpSheet({ start: t.start, durationMin: mins, side: t.side || 'Both', fromTimer: true });
+          } else {
+            openPumpSheet();
+          }
+        } else if (type === 'diaper') {
+          openDiaperSheet();
+        } else if (type === 'sleep') {
+          if (state.timers.sleep) {
+            const t = state.timers.sleep;
+            const mins = Math.max(1, Math.round((Date.now() - t.start) / 60000));
+            state.timers.sleep = null;
+            addEntry({ type: 'sleep', time: t.start, durationMin: mins });
+          } else {
+            state.timers.sleep = { start: Date.now() };
+            saveState();
+            render();
+            showToast('Sleep timer started');
+          }
+        } else if (type === 'meds') {
+          openMedsSheet();
+        } else if (type === 'saline') {
+          addEntry({ type: 'saline' });
+        } else if (type === 'bath') {
+          addEntry({ type: 'bath' });
+        } else if (type === 'clothes') {
+          addEntry({ type: 'clothes' });
+        } else if (type === 'mood') {
+          openMoodSheet();
+        }
+      });
+
+      function describeEntry(e) {
+        switch (e.type) {
+          case 'feed': {
+            const parts = [];
+            if (e.side) parts.push(e.side);
+            if (e.durationMin) parts.push(formatDurationMin(e.durationMin));
+            return { main: 'Breastfeed', detail: parts.join(' · ') };
+          }
+          case 'pump': {
+            const parts = [];
+            if (e.amountMl) parts.push(`${e.amountMl} ml`);
+            if (e.durationMin) parts.push(formatDurationMin(e.durationMin));
+            if (e.side) parts.push(e.side);
+            return { main: 'Pump', detail: parts.join(' · ') };
+          }
+          case 'diaper': {
+            const c = DIAPER_COLORS.find(x => x.id === e.color);
+            return { main: 'Diaper', detail: e.kind || 'Urine', colorHex: c ? c.hex : null, colorLabel: c ? c.label : null };
+          }
+          case 'sleep':
+            return { main: 'Sleep', detail: e.durationMin ? formatDurationMin(e.durationMin) : '' };
+          case 'meds': {
+            const d = [e.medName, e.dose].filter(Boolean).join(' · ');
+            return { main: 'Meds', detail: d };
+          }
+          case 'saline':
+            return { main: 'Nasal cleansing', detail: 'Saline' };
+          case 'bath':
+            return { main: 'Bath / Shower', detail: '' };
+          case 'clothes':
+            return { main: 'Clothes change', detail: '' };
+          case 'mood':
+            return { main: 'Mood', detail: e.mood || '' };
+          default:
+            return { main: activityTitle(e.type), detail: '' };
+        }
+      }
+
+      function renderTimeline() {
+        const todayKey = toDateKey(new Date());
+        document.getElementById('selectedDayLabel').textContent = formatDateHeading(selectedDateKey);
+        document.getElementById('nextDayBtn').disabled = selectedDateKey >= todayKey;
+
+        const dayEntries = state.entries.filter(e => toDateKey(e.time) === selectedDateKey);
+        const list = document.getElementById('logList');
+
+        if (!dayEntries.length) {
+          list.innerHTML = `
+            <div class="empty-state">
+              <p>Nothing logged for ${esc(formatDateHeading(selectedDateKey).toLowerCase())} yet.</p>
+              <button class="pill-btn" id="emptySampleBtn">Load sample day to preview</button>
+            </div>
+          `;
+          const btn = document.getElementById('emptySampleBtn');
+          if (btn) btn.addEventListener('click', loadSampleDay);
+          return;
+        }
+
+        list.innerHTML = dayEntries.map(e => {
+          const info = describeEntry(e);
+          const colorBadge = info.colorHex
+            ? `<span class="color-dot" style="background:${info.colorHex}" title="${esc(info.colorLabel)}"></span>`
+            : '';
+          return `
+            <button class="log-item" data-id="${e.id}">
+              <span class="log-time">${formatTime12(e.time)}</span>
+              <span class="log-icon-wrap">${ICONS[e.type] || ''}</span>
+              <span class="log-body">
+                <span class="log-main">
+                  <span>${esc(info.main)}</span>
+                  ${info.detail ? `<span class="log-detail">${esc(info.detail)}</span>` : ''}
+                  ${colorBadge}
+                </span>
+                ${e.note ? `<div class="log-note">${esc(e.note)}</div>` : ''}
+              </span>
+            </button>
+          `;
+        }).join('');
+      }
+
+      document.getElementById('logList').addEventListener('click', (e) => {
+        const row = e.target.closest('.log-item');
+        if (!row) return;
+        const entry = state.entries.find(x => x.id === row.dataset.id);
+        if (entry) openEditSheet(entry);
+      });
+
+      /* Summary & CSV */
+      function getFilteredEntries(range) {
+        const now = new Date();
+        const todayKey = toDateKey(now);
+        if (range === 'today') return state.entries.filter(e => toDateKey(e.time) === todayKey);
+        if (range === '7d') {
+          const cutoff = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 6).getTime();
+          return state.entries.filter(e => e.time >= cutoff);
+        }
+        return [...state.entries];
+      }
+
+      function renderSummary() {
+        const items = getFilteredEntries(summaryRange);
+        const feeds = items.filter(e => e.type === 'feed');
+        const feedMin = feeds.reduce((s, e) => s + (Number(e.durationMin) || 0), 0);
+        const pumps = items.filter(e => e.type === 'pump');
+        const pumpMl = pumps.reduce((s, e) => s + (Number(e.amountMl) || 0), 0);
+        const diapers = items.filter(e => e.type === 'diaper');
+        const urineCount = diapers.filter(e => e.kind === 'Urine' || e.kind === 'Wet' || e.kind === 'Both').length;
+        const stoolCount = diapers.filter(e => e.kind === 'Stool' || e.kind === 'Dirty' || e.kind === 'Both').length;
+        const sleeps = items.filter(e => e.type === 'sleep');
+        const sleepMin = sleeps.reduce((s, e) => s + (Number(e.durationMin) || 0), 0);
+
+        document.getElementById('statsGrid').innerHTML = `
+          <div class="stat-card">
+            <div class="stat-label">Breastfeeds</div>
+            <div class="stat-value">${feeds.length}</div>
+            <div class="stat-sub">${formatDurationMin(feedMin)} total</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Pumped</div>
+            <div class="stat-value">${pumpMl} ml</div>
+            <div class="stat-sub">${pumps.length} session${pumps.length === 1 ? '' : 's'}</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Diapers</div>
+            <div class="stat-value">${diapers.length}</div>
+            <div class="stat-sub">${urineCount} urine · ${stoolCount} stool</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Sleep</div>
+            <div class="stat-value">${formatDurationMin(sleepMin)}</div>
+            <div class="stat-sub">${sleeps.length} stretch${sleeps.length === 1 ? '' : 'es'}</div>
+          </div>
+        `;
+
+        // Group by date
+        const byDay = {};
+        items.forEach(e => {
+          const k = toDateKey(e.time);
+          if (!byDay[k]) byDay[k] = { feeds: 0, feedMin: 0, pumpMl: 0, urine: 0, stool: 0, sleepMin: 0 };
+          if (e.type === 'feed') { byDay[k].feeds++; byDay[k].feedMin += Number(e.durationMin) || 0; }
+          if (e.type === 'pump') { byDay[k].pumpMl += Number(e.amountMl) || 0; }
+          if (e.type === 'diaper') {
+            if (e.kind === 'Urine' || e.kind === 'Wet' || e.kind === 'Both') byDay[k].urine++;
+            if (e.kind === 'Stool' || e.kind === 'Dirty' || e.kind === 'Both') byDay[k].stool++;
+          }
+          if (e.type === 'sleep') { byDay[k].sleepMin += Number(e.durationMin) || 0; }
+        });
+
+        const backupMeta = document.getElementById('backupMeta');
+        if (backupMeta) {
+          const total = state.entries.length;
+          const last = state.lastBackupAt ? ` · Last backup ${formatAgo(state.lastBackupAt)}` : '';
+          backupMeta.textContent = `${total} total entr${total === 1 ? 'y' : 'ies'} stored on this device${last}.`;
+        }
+
+        const days = Object.keys(byDay).sort().reverse();
+        const wrap = document.getElementById('dailyTableWrap');
+        if (!days.length) {
+          wrap.innerHTML = '<div style="font-size:12.5px;color:var(--text-faint);">No logged entries in this range.</div>';
+          return;
+        }
+
+        wrap.innerHTML = `
+          <table class="day-table">
+            <thead>
+              <tr>
+                <th>Day</th>
+                <th>Feeds</th>
+                <th>Pump</th>
+                <th>Diaper (U/S)</th>
+                <th>Sleep</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${days.map(k => {
+                const d = byDay[k];
+                return `
+                  <tr>
+                    <td>${esc(formatDateHeading(k))}</td>
+                    <td>${d.feeds} (${formatDurationMin(d.feedMin)})</td>
+                    <td>${d.pumpMl} ml</td>
+                    <td>${d.urine} / ${d.stool}</td>
+                    <td>${formatDurationMin(d.sleepMin)}</td>
+                  </tr>
+                `;
+              }).join('')}
+            </tbody>
+          </table>
+        `;
+      }
+
+      document.getElementById('rangeTabs').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-range]');
+        if (!btn) return;
+        summaryRange = btn.dataset.range;
+        document.querySelectorAll('.range-tab').forEach(b => b.classList.toggle('active', b === btn));
+        renderSummary();
+      });
+
+      function buildCsv() {
+        const rows = getFilteredEntries(summaryRange).slice().sort((a, b) => a.time - b.time);
+        const headers = ['Date', 'Time (12h)', 'Activity', 'Side / Type', 'Duration (min)', 'Amount (ml)', 'Diaper Color', 'Med / Mood', 'Notes'];
+        const csvCell = v => {
+          const s = String(v ?? '');
+          return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+        };
+        const lines = [headers.map(csvCell).join(',')];
+        rows.forEach(e => {
+          const sideOrType = e.type === 'diaper' ? (e.kind || '') : (e.side || '');
+          const medOrMood = e.type === 'meds'
+            ? [e.medName, e.dose].filter(Boolean).join(' ')
+            : (e.type === 'mood' ? (e.mood || '') : '');
+          const colorObj = DIAPER_COLORS.find(c => c.id === e.color);
+          lines.push([
+            toDateKey(e.time),
+            formatTime12(e.time),
+            activityTitle(e.type),
+            sideOrType,
+            e.durationMin || '',
+            e.amountMl || '',
+            colorObj ? colorObj.label : '',
+            medOrMood,
+            e.note || ''
+          ].map(csvCell).join(','));
+        });
+        return lines.join('\n');
+      }
+
+      document.getElementById('downloadCsvBtn').addEventListener('click', () => {
+        const csv = buildCsv();
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `little-day-log-${summaryRange}-${toDateKey(new Date())}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast('CSV downloaded');
+      });
+
+      document.getElementById('copyCsvBtn').addEventListener('click', async () => {
+        const csv = buildCsv();
+        try {
+          await navigator.clipboard.writeText(csv);
+          showToast('CSV copied to clipboard');
+        } catch {
+          showToast('Copy blocked — use Download CSV');
+        }
+      });
+
+      /* Backup & Restore (JSON) */
+      document.getElementById('backupJsonBtn').addEventListener('click', () => {
+        const payload = {
+          app: 'Little Day Log',
+          version: 1,
+          exportedAt: new Date().toISOString(),
+          state: {
+            theme: state.theme,
+            lastFeedSide: state.lastFeedSide,
+            recentMeds: state.recentMeds,
+            entries: state.entries
+          }
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `little-day-log-backup-${toDateKey(new Date())}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        state.lastBackupAt = Date.now();
+        saveState();
+        renderSummary();
+        showToast('Backup file saved');
+      });
+
+      const restoreInput = document.getElementById('restoreFileInput');
+      document.getElementById('restoreJsonBtn').addEventListener('click', () => {
+        restoreInput.value = '';
+        restoreInput.click();
+      });
+
+      restoreInput.addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result || ''));
+            const incoming = Array.isArray(parsed?.state?.entries)
+              ? parsed.state
+              : (Array.isArray(parsed?.entries) ? parsed : null);
+            if (!incoming || !Array.isArray(incoming.entries)) {
+              showToast('Not a valid Little Day Log backup');
+              return;
+            }
+            const validEntries = incoming.entries.filter(x => x && x.type && typeof x.time === 'number');
+            const exportedLabel = parsed.exportedAt
+              ? new Date(parsed.exportedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+              : 'Unknown date';
+
+            openSheet('Restore Backup', `
+              <div class="field-group" style="font-size:13.5px; color:var(--text-muted);">
+                Found <strong style="color:var(--text);">${validEntries.length}</strong> entr${validEntries.length === 1 ? 'y' : 'ies'} (saved ${esc(exportedLabel)}).
+              </div>
+              <div class="field-group" style="font-size:12.5px; color:var(--text-faint);">
+                <strong>Merge</strong> keeps current logs and adds missing entries from the backup. <strong>Replace</strong> swaps everything with this backup.
+              </div>
+              <div class="sheet-actions">
+                <button class="btn-block" id="restoreReplaceBtn">Replace All</button>
+                <button class="btn-block primary" id="restoreMergeBtn">Merge</button>
+              </div>
+            `, (root) => {
+              const applyRestore = (mode) => {
+                const prev = JSON.parse(JSON.stringify(state));
+                if (mode === 'replace') {
+                  state.entries = validEntries.map(x => ({ id: x.id || uid(), ...x }));
+                } else {
+                  const seen = new Set(state.entries.map(x => `${x.id}|${x.time}|${x.type}`));
+                  const seenSig = new Set(state.entries.map(x => `${x.time}|${x.type}`));
+                  validEntries.forEach(x => {
+                    const sig = `${x.time}|${x.type}`;
+                    if (!seen.has(`${x.id}|${sig}`) && !seenSig.has(sig)) {
+                      state.entries.push({ id: x.id || uid(), ...x });
+                      seenSig.add(sig);
+                    }
+                  });
+                }
+                state.entries.sort((a, b) => b.time - a.time);
+                if (incoming.lastFeedSide) state.lastFeedSide = incoming.lastFeedSide;
+                if (Array.isArray(incoming.recentMeds)) {
+                  state.recentMeds = Array.from(new Set([...state.recentMeds, ...incoming.recentMeds])).slice(0, 6);
+                }
+                saveState();
+                closeSheet();
+                render();
+                showToast(`Backup ${mode === 'replace' ? 'restored' : 'merged'}`, () => {
+                  state = prev;
+                  saveState();
+                  render();
+                });
+              };
+              root.querySelector('#restoreMergeBtn').addEventListener('click', () => applyRestore('merge'));
+              root.querySelector('#restoreReplaceBtn').addEventListener('click', () => applyRestore('replace'));
+            });
+          } catch {
+            showToast('Could not read backup file');
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      function loadSampleDay() {
+        const now = Date.now();
+        const ago = mins => now - mins * 60000;
+        const samples = [
+          { type: 'sleep', time: ago(460), durationMin: 155, note: 'Night stretch' },
+          { type: 'diaper', time: ago(300), kind: 'Urine' },
+          { type: 'feed', time: ago(290), side: 'Left', durationMin: 16 },
+          { type: 'meds', time: ago(270), medName: 'Maalox', dose: '1 cm', note: 'After breastfeeding' },
+          { type: 'pump', time: ago(265), side: 'Both', durationMin: 15, amountMl: 85 },
+          { type: 'sleep', time: ago(230), durationMin: 75 },
+          { type: 'diaper', time: ago(150), kind: 'Both', color: 'mustard' },
+          { type: 'saline', time: ago(145) },
+          { type: 'meds', time: ago(140), medName: 'Vitamin D', dose: '2 drops' },
+          { type: 'meds', time: ago(138), medName: 'Avamys', dose: '1 spray each nostril' },
+          { type: 'feed', time: ago(135), side: 'Right', durationMin: 18 },
+          { type: 'bath', time: ago(95), note: 'Warm sponge bath' },
+          { type: 'clothes', time: ago(85), note: 'Fresh sleeper' },
+          { type: 'mood', time: ago(65), mood: 'Calm' },
+          { type: 'diaper', time: ago(32), kind: 'Urine' }
+        ];
+        samples.forEach(s => addEntry(s, true));
+        selectedDateKey = toDateKey(new Date());
+        saveState();
+        render();
+        showToast('Sample day loaded');
+      }
+
+      document.getElementById('loadSampleBtn').addEventListener('click', loadSampleDay);
+      document.getElementById('clearAllBtn').addEventListener('click', () => {
+        if (!state.entries.length && !state.timers.feed && !state.timers.pump && !state.timers.sleep) {
+          showToast('Nothing to clear');
+          return;
+        }
+        const backup = JSON.parse(JSON.stringify(state));
+        state.entries = [];
+        state.timers = { feed: null, pump: null, sleep: null };
+        saveState();
+        render();
+        showToast('All data cleared', () => {
+          state = backup;
+          saveState();
+          render();
+        });
+      });
+
+      /* Bottom Sheet Helpers */
+      const backdrop = document.getElementById('sheetBackdrop');
+      const sheetTitle = document.getElementById('sheetTitle');
+      const sheetBody = document.getElementById('sheetBody');
+
+      function openSheet(title, html, onBind) {
+        sheetTitle.textContent = title;
+        sheetBody.innerHTML = html;
+        backdrop.classList.add('open');
+        backdrop.setAttribute('aria-hidden', 'false');
+        if (onBind) onBind(sheetBody);
+      }
+
+      function closeSheet() {
+        backdrop.classList.remove('open');
+        backdrop.setAttribute('aria-hidden', 'true');
+      }
+
+      document.getElementById('sheetClose').addEventListener('click', closeSheet);
+      backdrop.addEventListener('click', (e) => { if (e.target === backdrop) closeSheet(); });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSheet(); });
+
+      /* Activity Sheets */
+      function openFeedSheet() {
+        const suggested = nextSuggestedSide();
+        let side = suggested;
+        openSheet('Breastfeed', `
+          <div class="field-group">
+            <span class="field-label">Side (suggested: ${suggested})</span>
+            <div class="chip-row" id="feedSides">
+              <button class="chip grow ${side === 'Left' ? 'selected' : ''}" data-side="Left">Left</button>
+              <button class="chip grow ${side === 'Right' ? 'selected' : ''}" data-side="Right">Right</button>
+              <button class="chip grow" data-side="Both">Both</button>
+            </div>
+          </div>
+          <button class="btn-block primary" id="startFeedTimerBtn" style="width:100%;">Start Live Timer</button>
+          <div class="divider-text">or log finished feed</div>
+          <div class="input-row field-group">
+            <div>
+              <label class="field-label" for="feedMin">Duration (min)</label>
+              <input class="input" id="feedMin" type="number" min="1" max="180" value="15" inputmode="numeric" />
+            </div>
+            <div>
+              <label class="field-label" for="feedTime">Time</label>
+              <input class="input" id="feedTime" type="datetime-local" value="${toDatetimeLocal(Date.now())}" />
+            </div>
+          </div>
+          <div class="field-group">
+            <input class="input" id="feedNote" type="text" placeholder="Optional note" />
+          </div>
+          <div class="sheet-actions">
+            <button class="btn-block" id="saveFeedManualBtn">Save Manual Entry</button>
+          </div>
+        `, (root) => {
+          root.querySelector('#feedSides').addEventListener('click', (e) => {
+            const b = e.target.closest('[data-side]');
+            if (!b) return;
+            side = b.dataset.side;
+            root.querySelectorAll('#feedSides .chip').forEach(c => c.classList.toggle('selected', c === b));
+          });
+          root.querySelector('#startFeedTimerBtn').addEventListener('click', () => {
+            state.timers.feed = { start: Date.now(), side: side === 'Both' ? suggested : side, switched: false };
+            saveState();
+            closeSheet();
+            render();
+            showToast(`Feed timer started (${state.timers.feed.side})`);
+          });
+          root.querySelector('#saveFeedManualBtn').addEventListener('click', () => {
+            const mins = Math.max(1, parseInt(root.querySelector('#feedMin').value, 10) || 1);
+            const ts = new Date(root.querySelector('#feedTime').value).getTime() || Date.now();
+            const note = root.querySelector('#feedNote').value.trim();
+            closeSheet();
+            addEntry({ type: 'feed', side, durationMin: mins, time: ts, note });
+          });
+        });
+      }
+
+      function openPumpSheet(prefill) {
+        let side = prefill?.side || 'Both';
+        const fromTimer = Boolean(prefill?.fromTimer);
+        openSheet(fromTimer ? 'Finish Pump Session' : 'Pump', `
+          <div class="field-group">
+            <span class="field-label">Side</span>
+            <div class="chip-row" id="pumpSides">
+              <button class="chip grow ${side === 'Left' ? 'selected' : ''}" data-side="Left">Left</button>
+              <button class="chip grow ${side === 'Right' ? 'selected' : ''}" data-side="Right">Right</button>
+              <button class="chip grow ${side === 'Both' ? 'selected' : ''}" data-side="Both">Both</button>
+            </div>
+          </div>
+          ${!fromTimer ? `
+            <button class="btn-block" id="startPumpTimerBtn" style="width:100%;margin-bottom:4px;">Start Pump Timer</button>
+            <div class="divider-text">or log amount now</div>
+          ` : ''}
+          <div class="input-row field-group">
+            <div>
+              <label class="field-label" for="pumpMl">Amount (ml)</label>
+              <input class="input" id="pumpMl" type="number" min="0" max="500" placeholder="e.g. 80" inputmode="numeric" />
+            </div>
+            <div>
+              <label class="field-label" for="pumpMin">Duration (min)</label>
+              <input class="input" id="pumpMin" type="number" min="0" max="120" value="${prefill?.durationMin || 15}" inputmode="numeric" />
+            </div>
+          </div>
+          <div class="field-group">
+            <input class="input" id="pumpNote" type="text" placeholder="Optional note" />
+          </div>
+          <div class="sheet-actions">
+            <button class="btn-block primary" id="savePumpBtn">Save Pump</button>
+          </div>
+        `, (root) => {
+          root.querySelector('#pumpSides').addEventListener('click', (e) => {
+            const b = e.target.closest('[data-side]');
+            if (!b) return;
+            side = b.dataset.side;
+            root.querySelectorAll('#pumpSides .chip').forEach(c => c.classList.toggle('selected', c === b));
+          });
+          const startBtn = root.querySelector('#startPumpTimerBtn');
+          if (startBtn) {
+            startBtn.addEventListener('click', () => {
+              state.timers.pump = { start: Date.now(), side };
+              saveState();
+              closeSheet();
+              render();
+              showToast('Pump timer started');
+            });
+          }
+          root.querySelector('#savePumpBtn').addEventListener('click', () => {
+            const amountMl = parseInt(root.querySelector('#pumpMl').value, 10) || 0;
+            const durationMin = parseInt(root.querySelector('#pumpMin').value, 10) || 0;
+            const note = root.querySelector('#pumpNote').value.trim();
+            if (fromTimer) state.timers.pump = null;
+            closeSheet();
+            addEntry({ type: 'pump', side, amountMl, durationMin, time: prefill?.start || Date.now(), note });
+          });
+          setTimeout(() => root.querySelector('#pumpMl')?.focus(), 80);
+        });
+      }
+
+      function openDiaperSheet() {
+        let kind = 'Urine';
+        let color = '';
+        openSheet('Diaper Change', `
+          <div class="field-group">
+            <span class="field-label">Type</span>
+            <div class="chip-row" id="diaperKinds">
+              <button class="chip grow selected" data-kind="Urine">Urine</button>
+              <button class="chip grow" data-kind="Stool">Stool</button>
+              <button class="chip grow" data-kind="Both">Both</button>
+            </div>
+          </div>
+          <div class="field-group hidden" id="colorGroup">
+            <span class="field-label">Stool color (optional)</span>
+            <div class="swatch-row" id="diaperSwatches">
+              ${DIAPER_COLORS.map(c => `
+                <button class="swatch-btn" data-color="${c.id}">
+                  <span class="swatch-circle" style="background:${c.hex}"></span>
+                  <span class="swatch-name">${c.label}</span>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+          <div class="field-group">
+            <input class="input" id="diaperNote" type="text" placeholder="Optional note" />
+          </div>
+          <div class="sheet-actions">
+            <button class="btn-block primary" id="saveDiaperBtn">Save Diaper</button>
+          </div>
+        `, (root) => {
+          const colorGroup = root.querySelector('#colorGroup');
+          root.querySelector('#diaperKinds').addEventListener('click', (e) => {
+            const b = e.target.closest('[data-kind]');
+            if (!b) return;
+            kind = b.dataset.kind;
+            root.querySelectorAll('#diaperKinds .chip').forEach(c => c.classList.toggle('selected', c === b));
+            const needsColor = kind === 'Stool' || kind === 'Both';
+            colorGroup.classList.toggle('hidden', !needsColor);
+            if (!needsColor) color = '';
+          });
+          root.querySelector('#diaperSwatches').addEventListener('click', (e) => {
+            const b = e.target.closest('[data-color]');
+            if (!b) return;
+            color = color === b.dataset.color ? '' : b.dataset.color;
+            root.querySelectorAll('.swatch-btn').forEach(s => s.classList.toggle('selected', s.dataset.color === color));
+          });
+          root.querySelector('#saveDiaperBtn').addEventListener('click', () => {
+            const note = root.querySelector('#diaperNote').value.trim();
+            closeSheet();
+            addEntry({ type: 'diaper', kind, color, note });
+          });
+        });
+      }
+
+      function openMedsSheet() {
+        const todayKey = toDateKey(new Date());
+        const todayMeds = state.entries.filter(e => e.type === 'meds' && toDateKey(e.time) === todayKey);
+        const countToday = (name) => todayMeds.filter(e => (e.medName || '').toLowerCase() === name.toLowerCase()).length;
+        const presetNames = new Set(PRESET_MEDS.map(p => p.name.toLowerCase()));
+        const customRecent = state.recentMeds.filter(raw => {
+          const m = raw.match(/^(.*?)\s*\((.+)\)$/);
+          const n = (m ? m[1] : raw).trim().toLowerCase();
+          return !presetNames.has(n);
+        });
+
+        openSheet('Meds', `
+          <div class="field-group">
+            <span class="field-label">Current medications (1-tap to log)</span>
+            <div class="med-preset-list" id="presetMedsList">
+              ${PRESET_MEDS.map((p, idx) => {
+                const count = countToday(p.name);
+                const badgeText = p.dailyTarget ? `${count}/${p.dailyTarget} today` : (count ? `${count} today` : 'As needed');
+                const isDone = p.dailyTarget && count >= p.dailyTarget;
+                return `
+                  <button class="med-preset-btn" data-preset="${idx}">
+                    <span class="med-preset-main">
+                      <span class="med-preset-name">${esc(p.name)} · ${esc(p.dose)}</span>
+                      <span class="med-preset-sub">${esc(p.schedule)}</span>
+                    </span>
+                    <span class="med-badge ${isDone ? 'done' : ''}">${esc(badgeText)}</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+          ${customRecent.length ? `
+            <div class="field-group">
+              <span class="field-label">Other recent</span>
+              <div class="chip-row" id="recentMedsRow">
+                ${customRecent.map(m => `<button class="chip" data-med="${esc(m)}">${esc(m)}</button>`).join('')}
+              </div>
+            </div>
+          ` : ''}
+          <div class="divider-text">or log another medication</div>
+          <div class="input-row field-group">
+            <div>
+              <label class="field-label" for="medName">Name</label>
+              <input class="input" id="medName" type="text" placeholder="Medication name" />
+            </div>
+            <div>
+              <label class="field-label" for="medDose">Dose</label>
+              <input class="input" id="medDose" type="text" placeholder="e.g. 2 drops / 1 cm" />
+            </div>
+          </div>
+          <div class="field-group">
+            <input class="input" id="medNote" type="text" placeholder="Optional note" />
+          </div>
+          <div class="sheet-actions">
+            <button class="btn-block primary" id="saveMedBtn">Save Med</button>
+          </div>
+        `, (root) => {
+          root.querySelector('#presetMedsList').addEventListener('click', (e) => {
+            const b = e.target.closest('[data-preset]');
+            if (!b) return;
+            const p = PRESET_MEDS[Number(b.dataset.preset)];
+            if (!p) return;
+            closeSheet();
+            addEntry({ type: 'meds', medName: p.name, dose: p.dose, note: p.defaultNote });
+          });
+          const rec = root.querySelector('#recentMedsRow');
+          if (rec) {
+            rec.addEventListener('click', (e) => {
+              const b = e.target.closest('[data-med]');
+              if (!b) return;
+              const raw = b.dataset.med;
+              const match = raw.match(/^(.*?)\s*\((.+)\)$/);
+              const medName = match ? match[1] : raw;
+              const dose = match ? match[2] : '';
+              closeSheet();
+              addEntry({ type: 'meds', medName, dose });
+            });
+          }
+          root.querySelector('#saveMedBtn').addEventListener('click', () => {
+            const medName = root.querySelector('#medName').value.trim() || 'Medication';
+            const dose = root.querySelector('#medDose').value.trim();
+            const note = root.querySelector('#medNote').value.trim();
+            closeSheet();
+            addEntry({ type: 'meds', medName, dose, note });
+          });
+        });
+      }
+
+      function openMoodSheet() {
+        openSheet('Mood', `
+          <div class="field-group">
+            <span class="field-label">Tap to log</span>
+            <div class="chip-row" id="moodChips">
+              ${MOODS.map(m => `<button class="chip grow" data-mood="${m}">${m}</button>`).join('')}
+            </div>
+          </div>
+          <div class="field-group">
+            <input class="input" id="moodNote" type="text" placeholder="Optional note (fill before tapping)" />
+          </div>
+        `, (root) => {
+          root.querySelector('#moodChips').addEventListener('click', (e) => {
+            const b = e.target.closest('[data-mood]');
+            if (!b) return;
+            const note = root.querySelector('#moodNote').value.trim();
+            closeSheet();
+            addEntry({ type: 'mood', mood: b.dataset.mood, note });
+          });
+        });
+      }
+
+      function openManualPickerSheet() {
+        openSheet('Log Past Entry', `
+          <div class="field-group">
+            <label class="field-label" for="mType">Activity</label>
+            <select class="input" id="mType">
+              ${ACTIVITIES.map(a => `<option value="${a.id}">${a.label}</option>`).join('')}
+            </select>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="mTime">Date & Time</label>
+            <input class="input" id="mTime" type="datetime-local" value="${toDatetimeLocal(Date.now())}" />
+          </div>
+          <div id="mDynamic"></div>
+          <div class="field-group">
+            <label class="field-label" for="mNote">Note</label>
+            <input class="input" id="mNote" type="text" placeholder="Optional note" />
+          </div>
+          <div class="sheet-actions">
+            <button class="btn-block primary" id="mSaveBtn">Save Entry</button>
+          </div>
+        `, (root) => {
+          const typeSel = root.querySelector('#mType');
+          const dyn = root.querySelector('#mDynamic');
+
+          function drawFields() {
+            const t = typeSel.value;
+            if (t === 'feed') {
+              dyn.innerHTML = `
+                <div class="input-row field-group">
+                  <div><label class="field-label">Side</label><select class="input" id="mSide"><option>Left</option><option>Right</option><option>Both</option></select></div>
+                  <div><label class="field-label">Duration (min)</label><input class="input" id="mDur" type="number" value="15" min="1" /></div>
+                </div>`;
+            } else if (t === 'pump') {
+              dyn.innerHTML = `
+                <div class="input-row field-group">
+                  <div><label class="field-label">Amount (ml)</label><input class="input" id="mMl" type="number" value="80" min="0" /></div>
+                  <div><label class="field-label">Duration (min)</label><input class="input" id="mDur" type="number" value="15" min="0" /></div>
+                </div>`;
+            } else if (t === 'diaper') {
+              dyn.innerHTML = `
+                <div class="input-row field-group">
+                  <div><label class="field-label">Type</label><select class="input" id="mKind"><option>Urine</option><option>Stool</option><option>Both</option></select></div>
+                  <div><label class="field-label">Stool Color</label><select class="input" id="mColor"><option value="">None</option>${DIAPER_COLORS.map(c => `<option value="${c.id}">${c.label}</option>`).join('')}</select></div>
+                </div>`;
+            } else if (t === 'sleep') {
+              dyn.innerHTML = `<div class="field-group"><label class="field-label">Duration (min)</label><input class="input" id="mDur" type="number" value="45" min="1" /></div>`;
+            } else if (t === 'meds') {
+              dyn.innerHTML = `
+                <div class="input-row field-group">
+                  <div><label class="field-label">Name</label><input class="input" id="mMed" type="text" placeholder="e.g. Vitamin D" /></div>
+                  <div><label class="field-label">Dose</label><input class="input" id="mDose" type="text" placeholder="e.g. 2 drops" /></div>
+                </div>`;
+            } else if (t === 'mood') {
+              dyn.innerHTML = `<div class="field-group"><label class="field-label">Mood</label><select class="input" id="mMood">${MOODS.map(m => `<option>${m}</option>`).join('')}</select></div>`;
+            } else {
+              dyn.innerHTML = '';
+            }
+          }
+
+          drawFields();
+          typeSel.addEventListener('change', drawFields);
+
+          root.querySelector('#mSaveBtn').addEventListener('click', () => {
+            const type = typeSel.value;
+            const time = new Date(root.querySelector('#mTime').value).getTime() || Date.now();
+            const note = root.querySelector('#mNote').value.trim();
+            const entry = { type, time, note };
+            if (type === 'feed') {
+              entry.side = root.querySelector('#mSide').value;
+              entry.durationMin = parseInt(root.querySelector('#mDur').value, 10) || 1;
+            } else if (type === 'pump') {
+              entry.side = 'Both';
+              entry.amountMl = parseInt(root.querySelector('#mMl').value, 10) || 0;
+              entry.durationMin = parseInt(root.querySelector('#mDur').value, 10) || 0;
+            } else if (type === 'diaper') {
+              entry.kind = root.querySelector('#mKind').value;
+              entry.color = root.querySelector('#mColor').value;
+            } else if (type === 'sleep') {
+              entry.durationMin = parseInt(root.querySelector('#mDur').value, 10) || 1;
+            } else if (type === 'meds') {
+              entry.medName = root.querySelector('#mMed').value.trim() || 'Medication';
+              entry.dose = root.querySelector('#mDose').value.trim();
+            } else if (type === 'mood') {
+              entry.mood = root.querySelector('#mMood').value;
+            }
+            closeSheet();
+            selectedDateKey = toDateKey(time);
+            addEntry(entry);
+          });
+        });
+      }
+
+      function openEditSheet(entry) {
+        let extra = '';
+        if (entry.type === 'feed') {
+          extra = `
+            <div class="input-row field-group">
+              <div><label class="field-label">Side</label>
+                <select class="input" id="eSide">
+                  ${['Left', 'Right', 'Both'].map(s => `<option ${entry.side === s ? 'selected' : ''}>${s}</option>`).join('')}
+                </select>
+              </div>
+              <div><label class="field-label">Duration (min)</label>
+                <input class="input" id="eDur" type="number" min="1" value="${entry.durationMin || 0}" />
+              </div>
+            </div>`;
+        } else if (entry.type === 'pump') {
+          extra = `
+            <div class="input-row field-group">
+              <div><label class="field-label">Amount (ml)</label>
+                <input class="input" id="eMl" type="number" min="0" value="${entry.amountMl || 0}" />
+              </div>
+              <div><label class="field-label">Duration (min)</label>
+                <input class="input" id="eDur" type="number" min="0" value="${entry.durationMin || 0}" />
+              </div>
+            </div>`;
+        } else if (entry.type === 'diaper') {
+          const normalizedKind = entry.kind === 'Wet' ? 'Urine' : (entry.kind === 'Dirty' ? 'Stool' : entry.kind);
+          extra = `
+            <div class="input-row field-group">
+              <div><label class="field-label">Type</label>
+                <select class="input" id="eKind">
+                  ${['Urine', 'Stool', 'Both'].map(k => `<option ${normalizedKind === k ? 'selected' : ''}>${k}</option>`).join('')}
+                </select>
+              </div>
+              <div><label class="field-label">Stool Color</label>
+                <select class="input" id="eColor">
+                  <option value="">None</option>
+                  ${DIAPER_COLORS.map(c => `<option value="${c.id}" ${entry.color === c.id ? 'selected' : ''}>${c.label}</option>`).join('')}
+                </select>
+              </div>
+            </div>`;
+        } else if (entry.type === 'sleep') {
+          extra = `<div class="field-group"><label class="field-label">Duration (min)</label><input class="input" id="eDur" type="number" min="1" value="${entry.durationMin || 0}" /></div>`;
+        } else if (entry.type === 'meds') {
+          extra = `
+            <div class="input-row field-group">
+              <div><label class="field-label">Name</label><input class="input" id="eMed" type="text" value="${esc(entry.medName)}" /></div>
+              <div><label class="field-label">Dose</label><input class="input" id="eDose" type="text" value="${esc(entry.dose)}" /></div>
+            </div>`;
+        } else if (entry.type === 'mood') {
+          extra = `<div class="field-group"><label class="field-label">Mood</label><select class="input" id="eMood">${MOODS.map(m => `<option ${entry.mood === m ? 'selected' : ''}>${m}</option>`).join('')}</select></div>`;
+        }
+
+        openSheet(`Edit ${activityTitle(entry.type)}`, `
+          <div class="field-group">
+            <label class="field-label" for="eTime">Time</label>
+            <input class="input" id="eTime" type="datetime-local" value="${toDatetimeLocal(entry.time)}" />
+          </div>
+          ${extra}
+          <div class="field-group">
+            <label class="field-label" for="eNote">Note</label>
+            <input class="input" id="eNote" type="text" value="${esc(entry.note)}" placeholder="Optional note" />
+          </div>
+          <div class="sheet-actions">
+            <button class="btn-block danger" id="eDeleteBtn">Delete</button>
+            <button class="btn-block primary" id="eSaveBtn">Save</button>
+          </div>
+        `, (root) => {
+          root.querySelector('#eDeleteBtn').addEventListener('click', () => {
+            closeSheet();
+            deleteEntry(entry.id);
+          });
+          root.querySelector('#eSaveBtn').addEventListener('click', () => {
+            const patch = {
+              time: new Date(root.querySelector('#eTime').value).getTime() || entry.time,
+              note: root.querySelector('#eNote').value.trim()
+            };
+            if (entry.type === 'feed') {
+              patch.side = root.querySelector('#eSide').value;
+              patch.durationMin = parseInt(root.querySelector('#eDur').value, 10) || 1;
+            } else if (entry.type === 'pump') {
+              patch.amountMl = parseInt(root.querySelector('#eMl').value, 10) || 0;
+              patch.durationMin = parseInt(root.querySelector('#eDur').value, 10) || 0;
+            } else if (entry.type === 'diaper') {
+              patch.kind = root.querySelector('#eKind').value;
+              patch.color = root.querySelector('#eColor').value;
+            } else if (entry.type === 'sleep') {
+              patch.durationMin = parseInt(root.querySelector('#eDur').value, 10) || 1;
+            } else if (entry.type === 'meds') {
+              patch.medName = root.querySelector('#eMed').value.trim();
+              patch.dose = root.querySelector('#eDose').value.trim();
+            } else if (entry.type === 'mood') {
+              patch.mood = root.querySelector('#eMood').value;
+            }
+            closeSheet();
+            updateEntry(entry.id, patch);
+          });
+        });
+      }
+
+      function render() {
+        applyTheme();
+        renderHeader();
+        if (activeTab === 'today') {
+          renderGlance();
+          renderActiveTimers();
+          renderQuickGrid();
+          renderTimeline();
+        } else {
+          renderSummary();
+        }
+      }
+
+      // Live tick for running timers & "time ago" updates
+      setInterval(() => {
+        const now = Date.now();
+        document.querySelectorAll('[data-timer]').forEach(el => {
+          const key = el.dataset.timer;
+          if (state.timers[key]) el.textContent = formatStopwatch(now - state.timers[key].start);
+        });
+        if (activeTab === 'today' && new Date().getSeconds() === 0) {
+          renderGlance();
+        }
+      }, 1000);
+
+      render();
+    })();
+  </script>
+</body>
+</html>
